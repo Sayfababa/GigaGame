@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>GigaGame UI-Muster</title>
+<meta name="claude:search" content="Klickbares UI-Muster für ein Mittelalter-Strategiespiel mit Kartendeck. Man wechselt zwischen Burg, Landkarte und Schlacht, spielt Karten aus, wählt Nachbarreiche und schickt Truppen ins Feld. Pixelgrafik in dunklem Holz und Wappenrot. Auch: Mockup, Prototyp, Deckbuilder, Burgbau, RTS.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Pixelify+Sans:wght@500;600&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#2a1a1f;--wood:#3a252b;--edge:#5a3b42;--ink:#f7f1f0;--dim:#cdb9ba;--red:#d2323a;--card:#f4f2ee;--cink:#21171a;
+--Dorf:#4f8a3c;--Burg:#6d737c;--Handel:#b9791a;--Diplomatie:#2f6fa8;--Heer:#b32831;--Taktik:#6a4a8c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.4 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip;
+display:grid;grid-template:"top top top" auto "nav stage panel" minmax(300px,1fr) "piles hand end" auto/104px minmax(0,1fr) 264px}
+h1,h2,h3{font-family:"Pixelify Sans","Alegreya Sans",sans-serif;font-weight:600;line-height:1.1;margin:0}
+h2{font-size:25px}h3{font-size:18px}p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border:0;border-radius:4px;background:var(--edge);padding:6px 12px}
+button:hover:not(:disabled){filter:brightness(1.13)}button:disabled{opacity:.45;cursor:not-allowed}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.main{background:var(--red);color:#fff;font-weight:800}
+header{grid-area:top;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;padding:6px 14px;border-bottom:3px solid #180d11}
+header h1{font-size:20px;margin-right:12px}
+.res{position:relative;background:none;padding:4px 10px;display:flex;gap:7px;align-items:center;font-size:18px;font-weight:800}
+.res i{width:13px;height:13px;border:2px solid #180d11;border-radius:2px}.res small{font-weight:500;font-size:14px;color:var(--dim)}
+.tip{display:none;position:absolute;top:100%;left:0;z-index:20;background:var(--card);color:var(--cink);padding:9px 12px;border-radius:4px;font-size:15px;font-weight:500;white-space:pre;text-align:left;box-shadow:0 4px 0 #180d11}
+.res:hover .tip,.res:focus .tip{display:block}
+#date{margin-left:auto;font-weight:700}
+nav{grid-area:nav;display:flex;flex-direction:column;gap:6px;padding:10px 8px}
+nav button{font-weight:700;padding:10px 4px;min-height:60px;background:var(--wood)}
+nav [aria-current=true]{background:var(--red);color:#fff}
+#stage{grid-area:stage;overflow:auto hidden;background:#180d11;position:relative}
+#world{position:relative;height:100%;min-width:620px;overflow:hidden}
+canvas{image-rendering:pixelated}#cv{display:block;width:100%;height:100%;touch-action:pan-x}
+.mark{position:absolute;transform:translate(-50%,0);background:#21171ae8;color:#fff;padding:2px 10px;font-weight:700;font-size:15px;min-height:32px;white-space:nowrap}
+.mark.on{background:var(--red)}
+#toast{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:var(--card);color:var(--cink);padding:7px 14px;border-radius:4px;font-weight:700;max-width:92%;pointer-events:none}
+#toast:empty{display:none}
+#panel{grid-area:panel;background:var(--wood);padding:14px;display:flex;flex-direction:column;gap:10px;overflow:auto}
+#panel p{color:var(--dim)}#panel p b{color:var(--ink)}
+.kv{display:flex;justify-content:space-between;gap:10px;border-bottom:1px solid var(--edge);padding-bottom:5px}
+.bar{height:12px;background:#180d11;border-radius:2px;overflow:hidden}.bar i{display:block;height:100%;background:var(--red)}.bar .g{background:#6fae52}
+.row{display:flex;gap:6px;flex-wrap:wrap}.row button{flex:1 0 auto;padding-inline:8px}.sel{outline:3px solid #fff}
+#piles{grid-area:piles;padding:12px 8px;display:flex;flex-direction:column;gap:6px;font-size:15px;color:var(--dim)}#piles b{display:block;color:var(--ink);font-weight:800;font-size:25px;line-height:1}
+#hand{grid-area:hand;display:flex;gap:8px;padding:14px 8px 12px;overflow-x:auto}
+.card{flex:1 0 116px;max-width:150px;background:var(--card);color:var(--cink);border-radius:6px;padding:0;overflow:hidden;text-align:left;display:flex;flex-direction:column;border:3px solid var(--k);transition:transform .12s}
+#hand .card:first-child{margin-left:auto}#hand .card:last-child{margin-right:auto}
+.card canvas{width:100%;height:58px;object-fit:cover;background:var(--k);display:block}
+.card b{font-size:16px;line-height:1.1;padding:6px 8px 0}.card span{padding:3px 8px;font-size:14px;line-height:1.2;flex:1}.card em{font-style:normal;font-weight:700;font-size:14px;background:var(--k);color:#fff;padding:3px 8px}
+.card.on{transform:translateY(-8px);outline:3px solid #fff}.card.off{opacity:.42}
+#end{grid-area:end;padding:14px;display:flex;flex-direction:column;gap:6px;justify-content:center}#end .main{min-height:58px;font-size:18px}
+#end small{font-size:13px;color:var(--dim)}
+dialog{border:4px solid #180d11;border-radius:8px;background:var(--wood);color:var(--ink);padding:20px;width:min(540px,calc(100vw - 32px))}
+dialog::backdrop{background:#180d11cc}dialog>*+*{margin-top:12px}dialog .cards{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.warn{background:var(--red);color:#fff;padding:9px 12px;border-radius:4px;font-weight:700}
+@media(max-width:860px){html,body{height:auto}
+body{grid-template:"top" auto "nav" auto "stage" clamp(280px,46vh,420px) "hand" auto "panel" auto "piles" auto "end" auto/minmax(0,1fr)}
+nav{flex-direction:row}nav button{flex:1;min-height:46px}#piles{flex-direction:row;gap:22px;padding:12px 16px}#piles b{display:inline}#date{margin-left:10px}header h1{width:100%}.res{padding:4px 6px;font-size:16px}.res small{display:none}.card{flex-basis:124px}
+.res:nth-of-type(n+4) .tip{left:auto;right:0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><h1>Falkenstein</h1><div id="res" style="display:contents"></div><span id="date"></span></header>
+<nav id="nav" aria-label="Ansicht"></nav>
+<main id="stage"><div id="world"><canvas id="cv" aria-label="Spielwelt"></canvas><div id="marks"></div><div id="toast" role="status"></div></div></main>
+<aside id="panel"></aside>
+<div id="piles"></div><section id="hand" aria-label="Handkarten"></section>
+<div id="end"></div>
+<dialog id="dlg"></dialog>
+<script>
+{
+const $=i=>document.getElementById(i),cv=$('cv'),W=352,H=176,T=16,still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const RES={gold:['Gold','#e8b52e'],holz:['Holz','#a8693a'],stein:['Stein','#a9b0b8'],nahr:['Nahrung','#7fb84e'],eisen:['Eisen','#6f8fae']};
+const SEAS=['Frühling','Sommer','Herbst','Winter'],GR=[['#7fae4c','#6f9e42'],['#6f9f45','#61903c'],['#93994a','#838a40'],['#dfe6ea','#ccd6dd']];
+const INC={gold:[['Steuern',14],['Handel mit Salzfurt',12],['Sold',-8]],holz:[['Holzfäller',15]],stein:[['Steinbruch',8]],nahr:[['Felder',12],['Heer',-9],['Dorf',-11]],eisen:[['Eigene Mine',0]]};
+const C={
+muehle:{n:'Mühle',k:'Dorf',c:{holz:30,gold:10},d:'+6 Nahrung je Jahreszeit',b:'muehle',w:2,h:2},
+haus:{n:'Bauernhaus',k:'Dorf',c:{holz:20},d:'+3 Dorfbewohner',b:'haus',w:1,h:1},
+turm:{n:'Wehrturm',k:'Burg',c:{stein:20,holz:10},d:'Schützt Mauern im Umkreis von 3 Feldern',b:'turm',w:1,h:1},
+mauer:{n:'Mauer',k:'Burg',c:{stein:5},d:'Hält Angreifer auf',b:'mauer',w:1,h:1},
+karawane:{n:'Karawane',k:'Handel',c:{gold:20},d:'+8 Gold je Jahreszeit aus diesem Reich',m:6,v:'karte'},
+gesandter:{n:'Gesandter',k:'Diplomatie',c:{gold:10},d:'+15 Meinung',m:15,v:'karte'},
+hochzeit:{n:'Hochzeit',k:'Diplomatie',c:{gold:40,nahr:10},d:'+40 Meinung, macht ein Bündnis möglich',m:40,v:'karte'},
+speer:{n:'Speerträger',k:'Heer',c:{gold:15,eisen:2},d:'+10 Mann für das Heer',v:'burg'}};
+const TK={
+hinterhalt:{n:'Hinterhalt',k:'Taktik',p:2,d:'Nur im Wald: Feindmoral −20',f:20,wald:1},
+flanke:{n:'Flankenangriff',k:'Taktik',p:1,d:'Feindmoral −10',f:10},
+pfeile:{n:'Pfeilhagel',k:'Taktik',p:1,d:'Feindmoral −8',f:8},
+mut:{n:'Standhalten',k:'Taktik',p:1,d:'Eigene Moral +12',o:12}};
+const R={nord:{n:'Nordmark',x:92,y:42,col:'#3f78ad',op:20,heer:'Stark',will:'Sucht Nahrung, bietet Eisen'},salz:{n:'Salzfurt',x:268,y:62,col:'#d99a2b',op:45,heer:'Schwach',will:'Handelt gern, meidet Krieg'},eis:{n:'Eisental',x:80,y:126,col:'#7a4f96',op:-35,heer:'Mittel',will:'Beansprucht deine Westfelder'},du:{n:'Falkenstein',x:184,y:98,col:'#d2323a'}};
+const INFO={burg:['Burgfried','Sitz des Königs. Fällt er, ist die Runde verloren.'],schmiede:['Schmiede','Legt Schwertkämpfer in dein Deck. Brennt sie ab, verschwinden die Karten.'],markt:['Markt','Hier starten Karawanen.'],haus:['Bauernhaus','3 Dorfbewohner wohnen hier.'],feld:['Feld','Ernte im Herbst, im Winter nichts.'],muehle:['Mühle','+6 Nahrung je Jahreszeit.'],turm:['Wehrturm','Bogenschützen decken 3 Felder Umkreis.'],mauer:['Mauer','Hält Angreifer auf.'],tor:['Tor','Einziger Weg in die Burg.'],holz:['Holzfäller','+15 Holz je Jahreszeit.']};
+const B=(t,x,y,w=1,h=1)=>({t,x,y,w,h,a:2,l:1});
+const start=()=>{const b=[B('burg',9,3,3,2),B('schmiede',7,4,2,1),B('markt',12,6,2,1),B('haus',7,6),B('haus',8,6),B('haus',4,7),B('haus',3,8),B('haus',16,5),B('haus',16,8),B('holz',16,2),B('feld',1,3,2,2),B('feld',3,3,2,2),B('feld',1,5,2,2)];
+for(let x=6;x<15;x++){b.push(B(x==6||x==14?'turm':'mauer',x,1));b.push(B(x==6||x==14?'turm':x==10?'tor':'mauer',x,8))}
+for(let y=2;y<8;y++)if(y!=5)b.push(B('mauer',6,y),B('mauer',14,y));
+return{v:'burg',res:{gold:120,holz:80,stein:40,nahr:14,eisen:6},deck:18,abl:5,s:2,y:2,hand:['muehle','turm','mauer','karawane','gesandter','hochzeit','speer'],sel:null,b,f:1,r:'nord',op:{nord:20,salz:45,eis:-35},heer:62,foe:'eis',
+bt:{g:[{n:'Speerträger',m:30,max:30,x:122,y:104,o:'Halten'},{n:'Bogenschützen',m:24,max:30,x:78,y:50,o:'Halten'},{n:'Ritter',m:8,max:10,x:62,y:138,o:'Halten'}],i:1,p:3,own:80,en:65,run:false,sp:1,hand:Object.keys(TK)}}};
+let S=start(),U=[],hov=null,sc=1,ox=0,oy=0,c,t=0,tt;
+const cost=o=>Object.entries(o).map(([k,v])=>v+' '+RES[k][0]).join(', '),can=o=>Object.entries(o).every(([k,v])=>S.res[k]>=v),pay=o=>{for(const k in o)S.res[k]-=o[k]};
+const say=m=>{$('toast').textContent=m;clearTimeout(tt);tt=setTimeout(()=>$('toast').textContent='',3200)};
+const save=()=>{U.push(JSON.stringify(S));if(U.length>20)U.shift()};
+const sum=k=>INC[k].reduce((a,e)=>a+e[1],0)+(k=='nahr'?6*S.b.filter(b=>b.t=='muehle').length:0);
+const P=(x,y,w,h,f)=>{c.fillStyle=f;c.fillRect(Math.round(x),Math.round(y),w,h)},rnd=(x,y)=>{const n=Math.sin(x*127.1+y*311.7)*43758.5;return n-Math.floor(n)};
+const at=(x,y)=>S.b.findIndex(b=>x>=b.x&&x<b.x+b.w&&y>=b.y&&y<b.y+b.h),water=x=>x==18||x==19;
+const ok=(d,x,y)=>{for(let i=0;i<d.w;i++)for(let j=0;j<d.h;j++)if(x+i<0||x+i>21||y+j<0||y+j>10||water(x+i)||(x+i==10&&y+j>8)||at(x+i,y+j)>=0)return false;return true};
+
+/* Pixelgrafik: Licht kommt von links oben */
+const roof=(x,y,w,h,a,b)=>{for(let i=0;i<h;i++){const s=h-1-i>>1;P(x+s,y+i,w-2*s,1,i%3==2?b:a)}P(x+w/2,y+1,w/2-1,h-1,b+'66')};
+const merl=(x,y,w,f)=>{for(let i=0;i<w;i+=4)P(x+i,y,2,2,f)};
+const flag=(x,y,f)=>{const q=still?0:(t>>3)%2;P(x,y,1,9,'#3a252b');P(x+1,y+q,6,3,f);P(x+7,y+1-q,2,2,f)};
+const tree=(x,y,f=0)=>{P(x+3,y+17,11,2,'#0003');P(x+7,y+12,3,6,'#5d3b26');const g=S.s==3?['#8fa8a0','#b9cbc6','#6f8a83']:S.s==2&&f?['#b85c28','#d67f35','#94451f']:['#3f7238','#5a9148','#2f5a2d'];P(x+3,y+4,11,9,g[2]);P(x+2,y+5,10,7,g[0]);P(x+5,y+1,7,5,g[0]);P(x+4,y+3,5,4,g[1])};
+const D={
+haus(x,y){P(x+2,y+14,14,2,'#0003');P(x+2,y+6,12,9,'#e3d3b4');P(x+9,y+6,5,9,'#c2ad8a');P(x+2,y+9,12,1,'#6b4329');P(x+6,y+10,3,5,'#6b4329');roof(x,y-3,16,10,'#b9553a','#8e3b2b');P(x+11,y-5,2,4,'#777')},
+holz(x,y){D.haus(x,y);P(x-5,y+11,8,2,'#a8693a');P(x-4,y+9,6,2,'#c58750');P(x-5,y+13,8,2,'#8a5230')},
+schmiede(x,y){P(x+2,y+14,31,2,'#0003');P(x+2,y+4,28,11,'#9a8f88');P(x+18,y+4,12,11,'#7b716c');P(x+20,y+8,7,7,'#2b1a1a');P(x+21,y+11,5,3,'#ff8a2a');P(x+22,y+10,2,2,'#ffd35a');roof(x,y-5,32,10,'#5b6673','#444d59');P(x+5,y-9,4,8,'#6b6461');const q=still?3:t/6%10;P(x+6+q/4,y-12-q,3,2,'#fff8')},
+markt(x,y){for(let i=0;i<2;i++){const a=x+i*16;P(a+1,y+13,14,2,'#0003');P(a+2,y+3,1,11,'#5d3b26');P(a+13,y+3,1,11,'#5d3b26');P(a+2,y+8,12,5,'#a8693a');P(a+3,y+7,3,2,'#e8b52e');P(a+7,y+7,3,2,'#c23b3b');for(let j=0;j<7;j++)P(a+1+j*2,y,2,5,j%2?'#f4f2ee':i?'#3f78ad':'#d2323a')}},
+feld(x,y){const g=[['#8a6238','#8fc04f'],['#8a6238','#d8c04a'],['#94683a','#e5bb45'],['#c8c4c0','#e9eef1']][S.s];P(x+1,y+1,30,30,g[0]);for(let i=0;i<7;i++)for(let j=0;j<7;j++)P(x+3+i*4,y+2+j*4+(i%2),2,3,g[1])},
+mauer(x,y){P(x,y+14,16,3,'#0003');P(x,y,16,15,'#8b919a');P(x,y+4,16,11,'#a4aab2');P(x,y+4,16,1,'#c6cbd1');for(let j=0;j<3;j++)for(let i=0;i<2;i++)P(x+(j%2?4:0)+i*8,y+7+j*3,1,2,'#7b818a');merl(x,y-2,16,'#c6cbd1')},
+turm(x,y){P(x,y+14,20,3,'#0003');P(x+1,y-8,14,23,'#a4aab2');P(x+10,y-8,5,23,'#7b818a');P(x+6,y-1,2,5,'#2b1a1a');P(x-1,y-11,18,4,'#b9bec5');P(x+11,y-11,6,4,'#8b919a');merl(x-1,y-13,18,'#d5d9dd');flag(x+7,y-21,'#d2323a')},
+tor(x,y){D.mauer(x,y);P(x+3,y+3,10,13,'#4a2e20');P(x+5,y+2,6,2,'#4a2e20');for(let i=0;i<4;i++)P(x+4+i*2,y+5,1,9,'#96633c');P(x+3,y+9,10,1,'#2b1a1a')},
+burg(x,y){P(x+2,y+29,50,4,'#0003');P(x+4,y+2,40,29,'#aab0b8');P(x+28,y+2,16,29,'#858b94');P(x+4,y+2,40,1,'#d5d9dd');merl(x+4,y,40,'#c6cbd1');for(const i of[0,38]){P(x+i,y-8,10,39,'#b9bec5');P(x+i+6,y-8,4,39,'#858b94');roof(x+i-2,y-18,14,11,'#b8323a','#852129');P(x+i+4,y,2,5,'#2b1a1a')}P(x+15,y-14,18,24,'#c6cbd1');P(x+26,y-14,7,24,'#959ba4');roof(x+12,y-28,24,15,'#d2323a','#8f242c');flag(x+23,y-37,'#f0c040');P(x+20,y-6,3,5,'#f7c95c');P(x+27,y-6,3,5,'#d99a2b');P(x+19,y+18,10,13,'#4a2e20');P(x+21,y+16,6,3,'#4a2e20');P(x+12,y+9,3,5,'#f7c95c');P(x+34,y+9,3,5,'#d99a2b')},
+muehle(x,y){P(x+7,y+29,20,3,'#0003');P(x+8,y+6,16,24,'#e3d3b4');P(x+18,y+6,6,24,'#bfa884');P(x+13,y+22,5,8,'#6b4329');roof(x+6,y-3,20,11,'#8a5230','#633a22');const a=still?.6:t/40;for(let k=0;k<4;k++)for(let i=2;i<15;i++)P(x+16+Math.cos(a+k*1.571)*i,y+8+Math.sin(a+k*1.571)*i,2,2,i>5?'#fff':'#5d3b26')}
+};
+const ICON={karawane(){P(8,15,18,8,'#96633c');P(9,7,16,9,'#f4f2ee');P(19,7,6,9,'#d2c9bd');for(const i of[11,21]){P(i-2,21,6,6,'#3a252b');P(i,23,2,2,'#b98a5a')}P(28,14,9,7,'#7a4b30');P(35,10,5,6,'#7a4b30');P(29,21,2,6,'#5d3b26');P(35,21,2,6,'#5d3b26')},gesandter(){P(12,7,22,18,'#f1e3c2');P(10,5,26,4,'#d8c290');P(10,23,26,4,'#d8c290');for(let i=0;i<3;i++)P(16,12+i*3,14-i*3,1,'#6b4329');P(26,18,6,6,'#d2323a')},hochzeit(){for(const[a,f]of[[11,'#f0c040'],[21,'#ffe08a']]){P(a+3,9,8,2,f);P(a+3,21,8,2,f);P(a+1,11,2,10,f);P(a+11,11,2,10,f)}P(16,5,4,4,'#d9f3ff')},speer(){for(let i=0;i<3;i++)man(10+i*9,12,'#d2323a',2)},hinterhalt(){tree(6,6);tree(26,6);man(20,13,'#d2323a',2)},flanke(){for(let i=0;i<14;i++)P(8+i*1.6,24-Math.sin(i/13*3)*15,3,3,'#fff');P(28,16,8,3,'#fff');P(31,19,3,4,'#fff')},pfeile(){for(let i=0;i<5;i++){for(let j=0;j<9;j++)P(7+i*6+j,6+j+i%2*5,1,1,'#fff');P(15+i*6,14+i%2*5,3,3,'#ddd')}},mut(){P(14,5,18,14,'#d2323a');P(16,19,14,4,'#d2323a');P(20,23,6,3,'#d2323a');P(21,7,4,14,'#fff');P(17,11,12,4,'#fff')}};
+function man(x,y,f,s=1,r=0){P(x,y+2*s,3*s,4*s,f);P(x,y,3*s,2*s,'#f0c8a0');P(x,y-s,3*s,s,'#9aa3ad');P(x+(r==1?-s:3*s),y-(r==1?0:2*s),s,(r==1?5:8)*s,r==1?'#8a5230':'#e8e8e8');if(r==2){P(x-2*s,y+5*s,8*s,3*s,'#6b4329');P(x-2*s,y+8*s,s,2*s,'#4a2e20');P(x+5*s,y+8*s,s,2*s,'#4a2e20')}}
+function ground(){const[a,b]=GR[S.s],w=cv.width,h=cv.height;P(-ox,-oy,w,h,a);for(let y=-Math.ceil(oy/8);y<(h-oy)/8;y++)for(let x=-Math.ceil(ox/8);x<(w-ox)/8;x++){const r=rnd(x,y);if(r<.3)P(x*8+r*20,y*8+3,2,1,b);if(r>.93)P(x*8,y*8,8,8,b)}}
+function river(x,w){const h=cv.height;for(let y=-oy;y<h-oy;y+=4){const q=Math.round(Math.sin(y/19)*4);P(x+q-2,y,w+4,4,'#b59b62');P(x+q,y,w,4,S.s==3?'#9cc4d8':'#4b93b8');if(rnd(y,2)>.5)P(x+q+4+(rnd(y,1)*14+(still?0:t/9))%(w-10),y,6,1,'#a6d6e6')}}
+function drawBurg(){ground();river(292,24);P(162,142,12,H,'#c2a469');P(162,144,2,H,'#a98c55');P(174,150,150,8,'#c2a469');P(286,147,36,14,'#8a5230');for(let i=0;i<9;i++)P(286+i*4,147,1,14,'#6b4329');P(286,146,36,2,'#b98a5a');P(6*T+8,2*T,8*T,6*T,S.s==3?'#c9c9cc':'#b3a077');
+for(const[x,y]of[[248,2],[272,10],[270,36],[-6,132],[14,146],[40,150],[326,20],[334,58],[322,96],[336,120],[-30,60],[-34,100],[370,40],[372,90]])tree(x,y,x%4==2);
+const d=S.sel&&C[S.sel];
+[...S.b].map((b,i)=>[b,i]).sort((a,b)=>a[0].y+a[0].h-b[0].y-b[0].h||a[0].x-b[0].x).forEach(([b])=>D[b.t](b.x*T,b.y*T));
+if(d&&d.b){for(let y=0;y<11;y++)for(let x=0;x<22;x++){const g=ok({w:1,h:1},x,y);P(x*T+1,y*T+1,14,14,g?'#e9ffd02e':'#2a1a1f55')}
+if(hov){const g=ok(d,hov[0],hov[1]);c.globalAlpha=.75;D[d.b](hov[0]*T,hov[1]*T);c.globalAlpha=1;P(hov[0]*T,hov[1]*T,d.w*T,d.h*T,g?'#6be04a88':'#ff2a3a99')}}
+else if(S.b[S.f])box(S.b[S.f].x*T-1,S.b[S.f].y*T-1,S.b[S.f].w*T+2,S.b[S.f].h*T+2)}
+const box=(x,y,w,h)=>{for(const[a,b]of[[x,y],[x+w-5,y],[x,y+h-2],[x+w-5,y+h-2]])P(a,b,5,2,'#fff');for(const[a,b]of[[x,y],[x+w-2,y],[x,y+h-5],[x+w-2,y+h-5]])P(a,b,2,5,'#fff')};
+const dots=(a,b,f)=>{const n=Math.hypot(b.x-a.x,b.y-a.y)/6;for(let i=1;i<n;i++)P(a.x+(b.x-a.x)*i/n,a.y+(b.y-a.y)*i/n+Math.sin(i/n*3.1)*6,3,2,f)};
+function drawKarte(){const w=cv.width,h=cv.height;for(let y=-Math.ceil(oy/4)*4;y<h-oy;y+=4)for(let x=-Math.ceil(ox/4)*4;x<w-ox;x+=4){const n=Math.sin(x/23)*7+Math.sin(y/17+x/40)*8+rnd(x,y)*3;if(x>310+n||y>166+n*.5){P(x,y,4,4,rnd(x,y)>.95?'#8cc3d8':'#4b93b8');continue}
+if(x>304+n||y>161+n*.5){P(x,y,4,4,'#d9c385');continue}let k,m=1e9;for(const i in R){const q=Math.hypot(x+Math.sin(y/9)*7+Math.sin(y/23)*9-R[i].x,(y+Math.sin(x/11)*6+Math.sin(x/29)*8-R[i].y)*1.3);if(q<m-0){k=i;m=q}}P(x,y,4,4,GR[S.s][rnd(x,y)>.6?1:0]);P(x,y,4,4,R[k].col+(k==S.r?'a8':'62'))}
+for(const[x,y]of[[20,16],[36,8],[52,20],[134,14],[152,8],[14,86],[30,98]]){for(let i=0;i<16;i++){P(x-i*.8,y+i,i*.8+1,1,'#b9bec5');P(x,y+i,i*.8+1,1,'#7b818a')}P(x-3,y+2,6,3,'#fff')}
+for(const[x,y]of[[214,18],[228,24],[222,34],[136,128],[148,134],[232,120],[246,128],[132,60]])tree(x,y,1);
+dots(R.du,R.salz,'#fff3c4');dots(R.du,R.nord,'#ffffff88');dots(R.eis,R.du,'#7d1820');
+const q=still?.5:t/300%1;c.save();c.translate(R.du.x+(R.salz.x-R.du.x)*q-10,R.du.y+(R.salz.y-R.du.y)*q-8);c.scale(.5,.5);ICON.karawane();c.restore();
+for(const i in R){const r=R[i];P(r.x-13,r.y+8,30,3,'#0004');P(r.x-10,r.y-4,20,13,'#aab0b8');P(r.x+3,r.y-4,7,13,'#858b94');merl(r.x-10,r.y-6,20,'#d5d9dd');for(const a of[-13,8]){P(r.x+a,r.y-9,6,18,'#c6cbd1');P(r.x+a+4,r.y-9,2,18,'#858b94');roof(r.x+a-1,r.y-15,8,7,r.col,r.col)}P(r.x-2,r.y+2,5,7,'#4a2e20');flag(r.x,r.y-15,r.col);if(i==S.r)box(r.x-18,r.y-20,37,34)}}
+const HILL=[78,58,46,24],WOOD=[176,126,48,28],inn=(g,e)=>((g.x-e[0])/e[2])**2+((g.y-e[1])/e[3])**2<1;
+const FO=[{x:262,y:52,n:18,r:1},{x:244,y:92,n:24,r:0},{x:272,y:128,n:8,r:2}];
+function troop(g,n,f,r,q){const k=r==2?4:6,sx=r==2?11:7;for(let i=0;i<n;i++){const x=g.x+(i%k-k/2)*sx,y=g.y+(Math.floor(i/k)-1.5)*9;P(x-1,y+(r==2?10:6),6,1,'#0003');man(x,y+(q&&(i+(t>>3))%2?-1:0),f,1,r)}}
+function drawSchlacht(){ground();const[a,b]=GR[S.s];const HC=S.s==3?['#aebcc4','#cdd8de','#e6edf0','#f8fbfc']:['#6b6d34','#7f8a3e','#a0a552','#bdbb68'];HC.forEach((f,i)=>{const w=HILL[2]+6-i*11,h=HILL[3]+4-i*6;for(let y=-h;y<=h;y++){const q=Math.round(w*Math.sqrt(1-(y/h)**2));P(HILL[0]-q-i*2,HILL[1]+y-i*3,q*2,1,f)}});
+P(-ox,104,cv.width,9,'#c2a469');P(-ox,111,cv.width,2,'#a98c55');
+for(const[x,y]of[[136,104],[158,98],[182,100],[146,122],[170,120],[194,122],[158,138],[182,140],[300,0],[320,8],[10,150],[-20,140],[336,150],[-30,10],[20,0]])tree(x,y,x%4==0);
+FO.forEach(g=>troop(g,g.n,R[S.foe].col,g.r,0));
+S.bt.g.forEach((g,i)=>{if(g.tx!=null){dots(g,{x:g.tx,y:g.ty},'#fff');box(g.tx-7,g.ty-7,14,14)}troop(g,g.m,'#d2323a',[0,1,2][i],g.tx!=null&&S.bt.run);if(i==S.bt.i)box(g.x-27,g.y-20,54,44)})}
+function draw(){if(!cv.width)return;c=cv.getContext('2d');c.setTransform(1,0,0,1,ox,oy);({burg:drawBurg,karte:drawKarte,schlacht:drawSchlacht})[S.v]()}
+function fit(){const w=$('world').clientWidth,h=$('world').clientHeight;if(!w||!h)return;sc=Math.min(w/W,h/(H+8));cv.width=Math.ceil(w/sc);cv.height=Math.ceil(h/sc);ox=Math.round((cv.width-W)/2);oy=Math.round((cv.height-H)/2)+4;marks();draw()}
+function icon(k,el){const o=c;c=el.getContext('2d');c.setTransform(1,0,0,1,0,0);const d=C[k];if(d&&d.b){c.translate((46-d.w*T)/2,d.h==2?2:12);if(d.h==2)c.scale(.9,.9);D[d.b](0,0)}else ICON[k]();c=o}
+const cardH=(k,on,off)=>{const d=C[k]||TK[k];return`<button class="card ${on?'on':''} ${off?'off':''}" data-c="${k}" draggable="${!!d.b&&!off}" style="--k:var(--${d.k})"><canvas width="46" height="32" data-i="${k}"></canvas><b>${d.n}</b><span>${off||d.d}</span><em>${d.p?d.p+' Befehl'+(d.p>1?'e':''):cost(d.c)}</em></button>`},icons=e=>e.querySelectorAll('[data-i]').forEach(x=>icon(x.dataset.i,x));
+function marks(){const p=(x,y)=>`left:${(x+ox)*sc}px;top:${(y+oy)*sc}px`;$('marks').innerHTML=S.v=='karte'?Object.keys(R).map(i=>`<button class="mark ${i==S.r?'on':''}" data-r="${i}" style="${p(R[i].x,R[i].y+13)}">${R[i].n}${i=='du'?' (du)':' '+(S.op[i]>0?'+':'')+S.op[i]}</button>`).join(''):S.v=='schlacht'?S.bt.g.map((g,i)=>`<button class="mark ${i==S.bt.i?'on':''}" data-g="${i}" style="${p(g.x,g.y+22)}">${i+1} ${g.n}</button>`).join('')+`<span class="mark" style="${p(262,16)};display:grid;place-items:center;border-radius:4px">Heer von ${R[S.foe].n}</span>`:''}
+const kv=(a,b)=>`<div class="kv"><span>${a}</span><b>${b}</b></div>`;
+function panel(){const p=$('panel'),d=S.sel&&(C[S.sel]||TK[S.sel]);let h='';
+if(d){h=`<h2>${d.n}</h2><p>${d.d}</p>`;if(d.p)h+=kv('Befehlspunkte',S.bt.p+' → '+(S.bt.p-d.p))+(d.f?kv('Feindmoral',S.bt.en+' → '+Math.max(0,S.bt.en-d.f)):kv('Eigene Moral',S.bt.own+' → '+Math.min(100,S.bt.own+d.o)));
+else{h+=Object.entries(d.c).map(([k,v])=>kv(RES[k][0],S.res[k]+' → '+(S.res[k]-v))).join('');if(d.m&&S.r!='du')h+=kv('Meinung '+R[S.r].n,S.op[S.r]+' → '+Math.min(100,S.op[S.r]+d.m))}
+const g=d.p?S.bt.p>=d.p&&(!d.wald||inn(S.bt.g[S.bt.i],WOOD)):can(d.c)&&!(d.m&&S.r=='du');
+h+=d.b?`<p><b>Wähle ein helles Feld</b> oder ziehe die Karte dorthin.</p>`:`<button class="main" data-a="play" ${g?'':'disabled'}>Ausspielen${d.m&&S.r!='du'?' auf '+R[S.r].n:''}</button>`;if(!g)h+=`<p>${d.wald?'Die gewählte Gruppe muss im Wald stehen.':d.m&&S.r=='du'?'Wähle zuerst ein Nachbarreich.':'Dafür reicht es gerade nicht.'}</p>`;h+=`<button data-a="esc">Abbrechen</button>`}
+else if(S.v=='burg'){const b=S.b[S.f];if(!b)h='<h2>Falkenstein</h2><p>Wähle ein Gebäude oder eine Karte.</p>';else{const[n,x]=INFO[b.t],w=!['mauer','turm','tor','burg','haus'].includes(b.t);h=`<h2>${n}</h2><p>${x}</p>${kv('Stufe',b.l+' von 3')}`+(w?kv('Arbeiter',b.a+' von 3')+`<div class="row"><button data-a="a-" ${b.a<1?'disabled':''}>Weniger</button><button data-a="a+" ${b.a>2?'disabled':''}>Mehr</button></div>`:'')+`<button class="main" data-a="up" ${b.l>2||!can({holz:20})?'disabled':''}>Ausbauen (20 Holz)</button>`}h+=`<button data-a="undo" ${U.length?'':'disabled'}>Rückgängig</button>`}
+else if(S.v=='karte'){const r=R[S.r];h=`<h2>${r.n}</h2>`;if(S.r=='du')h+=kv('Heer',S.heer+' Mann')+kv('Handelswege','1')+`<button class="main" data-v="burg">Zur Burg</button>`;else{const o=S.op[S.r];h+=`<p>${r.will}</p>${kv('Meinung',(o>0?'+':'')+o)}<div class="bar"><i class="${o>=0?'g':''}" style="width:${(o+100)/2}%"></i></div>${kv('Heer',r.heer)}${kv('Haltung',o>=60?'Bündnis möglich':o>=0?'Friedlich':'Droht mit Krieg')}<button data-a="trade">Handeln</button><button data-a="talk">Verhandeln</button><button class="main" data-a="war">Angreifen</button>`}}
+else{const g=S.bt.g[S.bt.i];h=`<div class="row">${S.bt.g.map((x,i)=>`<button data-g="${i}" class="${i==S.bt.i?'sel':''}" aria-label="${x.n}">${i+1}</button>`).join('')}</div><h2>${g.n}</h2>${kv('Stärke',g.m+' von '+g.max)}<div class="bar"><i class="g" style="width:${g.m/g.max*100}%"></i></div>${kv('Befehl',g.o)}${kv('Gelände',inn(g,HILL)?'Hügel: mehr Reichweite':inn(g,WOOD)?'Wald: Deckung':'Offenes Feld')}<div class="row"><button data-o="Halten">Halten</button><button data-o="Angreifen">Angreifen</button><button data-o="Rückzug">Rückzug</button></div><p>Tippe aufs Feld, um die Gruppe dorthin zu schicken.</p>`}
+p.innerHTML=h}
+function render(){const bt=S.v=='schlacht';
+$('nav').innerHTML=[['burg','Burg'],['karte','Landkarte'],['schlacht','Schlacht']].map(([k,n])=>`<button data-v="${k}" aria-current="${S.v==k}">${n}</button>`).join('');
+$('res').innerHTML=bt?`<span class="res">Eigene Moral ${S.bt.own}</span><span class="res">Feindmoral ${S.bt.en}</span><button data-a="run" class="main">${S.bt.run?'Pause':'Weiter'}</button>${[1,2].map(n=>`<button data-sp="${n}" class="${S.bt.sp==n?'sel':''}">${n}x</button>`).join('')}`:Object.keys(RES).map(k=>{const s=sum(k),l=[...INC[k]];if(k=='nahr'){const m=S.b.filter(b=>b.t=='muehle').length;if(m)l.push(['Mühle',6*m])}return`<button class="res"><i style="background:${RES[k][1]}"></i>${S.res[k]}<small>${RES[k][0]}</small><span class="tip"><b>${RES[k][0]} je Jahreszeit: ${s>0?'+':''}${s}</b>\n${l.map(e=>(e[1]>0?'+':'')+e[1]+'  '+e[0]).join('\n')}</span></button>`}).join('');
+$('date').textContent=SEAS[S.s]+', Jahr '+S.y;
+$('piles').innerHTML=bt?`<div><b>${S.bt.p}</b> Befehlspunkte</div>`:`<div><b>${S.deck}</b> im Deck</div><div><b>${S.abl}</b> Ablage</div><div><b>${S.hand.length}/7</b> Hand</div>`;
+const H=$('hand'),sl=H.scrollLeft;H.innerHTML=(bt?S.bt.hand:S.hand).map(k=>{const v=bt?'schlacht':C[k].v||'burg';return cardH(k,S.sel==k,v!=S.v&&(v=='karte'?'Auf der Landkarte spielbar':'In der Burg spielbar'))}).join('');H.scrollLeft=sl;icons(H);
+$('end').innerHTML=(bt?`<button data-a="flee">Aufgeben</button>`:`<button class="main" data-a="end">Jahreszeit beenden</button>`)+`<small>Muster mit Beispielwerten. Kämpfe werden noch nicht berechnet.</small>`;
+panel();marks();draw()}
+const go=v=>{S.v=v;S.sel=null;hov=null;if(location.hash!='#'+v)history.replaceState(null,'','#'+v);render()};
+const dlg=h=>{$('dlg').innerHTML=h;icons($('dlg'));if(!$('dlg').open)$('dlg').showModal()},shut='<button data-a="close">Zurück</button>';
+const used=k=>{const h=S.v=='schlacht'?S.bt.hand:S.hand;h.splice(h.indexOf(k),1);S.sel=null;if(S.v!='schlacht')S.abl++};
+function place(x,y){const k=S.sel,d=C[k];if(!ok(d,x,y))return say('Hier ist kein Platz.');if(!can(d.c))return say('Dafür fehlen Rohstoffe: '+cost(d.c));save();pay(d.c);S.b.push(B(d.b,x,y,d.w,d.h));S.f=S.b.length-1;used(k);hov=null;say(d.n+' gebaut');render()}
+const A={
+esc(){S.sel=null;hov=null;render()},close(){$('dlg').close()},undo(){if(U.length){S=JSON.parse(U.pop());render();say('Rückgängig gemacht')}},
+play(){const k=S.sel,d=C[k]||TK[k];save();if(d.p){S.bt.p-=d.p;if(d.f)S.bt.en=Math.max(0,S.bt.en-d.f);else S.bt.own=Math.min(100,S.bt.own+d.o)}else{pay(d.c);if(d.m)S.op[S.r]=Math.min(100,S.op[S.r]+d.m);if(k=='speer')S.heer+=10}used(k);render();say(d.n+' ausgespielt')},
+'a+'(){save();S.b[S.f].a++;render()},'a-'(){save();S.b[S.f].a--;render()},up(){save();pay({holz:20});S.b[S.f].l++;render();say('Ausgebaut')},
+trade(){const r=R[S.r];dlg(`<h2>Handel mit ${r.n}</h2><p>Je besser die Meinung, desto günstiger der Preis.</p>${[['nahr',10,12],['eisen',3,18],['stein',10,15]].map(([k,n,g])=>{g=Math.round(g*(1-S.op[S.r]/250));return`<div class="kv"><span>${n} ${RES[k][0]} für ${g} Gold</span><button data-buy="${k},${n},${g}" ${S.res.gold<g?'disabled':''}>Kaufen</button></div>`}).join('')}<div class="row">${shut}</div>`)},
+talk(){const o=S.op[S.r];dlg(`<h2>Verhandeln mit ${R[S.r].n}</h2><p>Meinung ${o}. Sie bestimmt, was möglich ist.</p>${[['Nichtangriffspakt',0],['Durchmarschrecht',30],['Bündnis',60]].map(([n,m])=>`<div class="kv"><span>${n}<br><small>ab Meinung ${m}</small></span><button data-deal="${n}" ${o<m?'disabled':''}>Vorschlagen</button></div>`).join('')}<div class="row">${shut}</div>`)},
+war(){dlg(`<h2>${R[S.r].n} angreifen?</h2>${kv('Dein Heer',S.heer+' Mann')}${kv('Ihr Heer',R[S.r].heer)}<p class="warn">Die anderen Reiche verlieren Vertrauen: Meinung −10.</p><div class="row">${shut}<button class="main" data-a="fight">In die Schlacht</button></div>`)},
+fight(){save();S.foe=S.r;for(const i in S.op)S.op[i]=Math.max(-100,S.op[i]-(i==S.r?40:10));S.bt=start().bt;$('dlg').close();go('schlacht')},
+run(){$('toast').textContent='';S.bt.run=!S.bt.run;render()},flee(){dlg(`<h2>Schlacht aufgeben?</h2><p class="warn">Dein Heer zieht sich zurück und verliert Moral.</p><div class="row"><button data-a="close">Weiterkämpfen</button><button class="main" data-a="leave">Aufgeben</button></div>`)},leave(){S.bt=start().bt;$('dlg').close();go('karte')},
+end(){const n=S.res.nahr+sum('nahr');dlg(`<h2>${SEAS[S.s]} beenden?</h2>${Object.keys(RES).map(k=>kv(RES[k][0],S.res[k]+' → '+Math.max(0,S.res[k]+sum(k)))).join('')}${n<10?`<p class="warn">Nahrung wird knapp: Nur ${Math.max(0,n)} für ${SEAS[(S.s+1)%4]}. Eine Mühle oder ein Kauf in Salzfurt hilft.</p>`:''}<div class="row">${shut}<button class="main" data-a="next">Beenden</button></div>`)},
+next(){for(const k in RES)S.res[k]=Math.max(0,S.res[k]+sum(k));S.s=(S.s+1)%4;if(!S.s)S.y++;U=[];render();dlg(`<h2>Wähle eine neue Karte</h2><p>Sie kommt dauerhaft in dein Deck.</p><div class="cards">${['haus','karawane','speer'].map(k=>cardH(k)).join('')}</div>`)}};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const d=b.dataset;
+if(d.v)go(d.v);else if(d.a)A[d.a]();else if(d.r){S.r=d.r;render()}else if(d.g){S.bt.i=+d.g;render()}else if(d.sp){S.bt.sp=+d.sp;render()}
+else if(d.o){const g=S.bt.g[S.bt.i];g.o=d.o;if(d.o=='Halten')g.tx=g.ty=null;else{g.tx=d.o=='Angreifen'?214:34;g.ty=g.y}render();if(!S.bt.run&&d.o!='Halten')say('Befehl gesetzt. Er läuft, sobald du auf Weiter drückst.')}
+else if(d.buy){const[k,n,g]=d.buy.split(',');save();S.res.gold-=g;S.res[k]+=+n;render();A.trade()}
+else if(d.deal){$('dlg').close();say(R[S.r].n+' prüft deinen Vorschlag: '+d.deal)}
+else if(d.c){const k=d.c;if(b.closest('dialog')){S.deck++;while(S.hand.length<6&&S.deck){const n=['mauer','haus','gesandter','turm'][S.deck%4];S.hand.push(n);S.deck--}if(S.hand.length<7)S.hand.push(k),S.deck--;$('dlg').close();render();return say(C[k].n+' ist jetzt in deinem Deck')}
+if(b.classList.contains('off'))return go(C[k].v||'burg'),S.sel=k,render();S.sel=S.sel==k?null:k;render()}});
+$('dlg').addEventListener('cancel',e=>{if($('dlg').querySelector('.cards'))e.preventDefault()});
+const pos=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)/sc-ox,(e.clientY-r.top)/sc-oy]},tile=e=>pos(e).map(v=>Math.floor(v/T));
+const hover=e=>{if(S.v=='burg'&&S.sel){hov=tile(e);draw()}};
+cv.addEventListener('pointermove',hover);cv.addEventListener('pointerleave',()=>{hov=null;draw()});
+cv.addEventListener('click',e=>{const[x,y]=pos(e);if(S.v=='burg'){const[i,j]=tile(e);if(S.sel&&C[S.sel].b)place(i,j);else{S.sel=null;S.f=at(i,j);render()}}
+else if(S.v=='karte'){let k='du',m=1e9;for(const i in R){const q=Math.hypot(x-R[i].x,y-R[i].y);if(q<m){m=q;k=i}}S.r=k;render()}
+else{const g=S.bt.g[S.bt.i];g.tx=Math.max(20,Math.min(332,x));g.ty=Math.max(20,Math.min(150,y));g.o='Marschieren';S.sel=null;render();if(!S.bt.run)say('Marsch geplant. Er läuft, sobald du auf Weiter drückst.')}});
+$('hand').addEventListener('dragstart',e=>{const k=e.target.dataset?.c;if(!k)return;e.dataTransfer.setData('text/plain',k);S.sel=k;setTimeout(()=>{panel();draw()})});
+cv.addEventListener('dragover',e=>{if(S.v=='burg'&&S.sel){e.preventDefault();hover(e)}});cv.addEventListener('drop',e=>{e.preventDefault();if(S.sel&&C[S.sel]?.b)place(...tile(e))});
+$('hand').addEventListener('dragend',()=>{hov=null;render()});
+addEventListener('keydown',e=>{if($('dlg').open)return;if(e.key=='Escape')A.esc();if(e.key==' '&&S.v=='schlacht'&&e.target.tagName!='BUTTON'){e.preventDefault();A.run()}});
+addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(['burg','karte','schlacht'].includes(v)&&v!=S.v)go(v)});
+setInterval(()=>{if(document.hidden)return;t+=4;if(S.v=='schlacht'&&S.bt.run){let mv=0,ar=0;for(const g of S.bt.g)if(g.tx!=null){const dx=g.tx-g.x,dy=g.ty-g.y,q=Math.hypot(dx,dy),s=1.6*S.bt.sp;mv=1;if(q<=s){g.x=g.tx;g.y=g.ty;g.tx=g.ty=null;g.o='Halten';ar=1}else{g.x+=dx/q*s;g.y+=dy/q*s}}if(mv)marks();if(ar)panel();draw()}else if(!still)draw()},100);
+const boot=d=>{if(d&&d.S)S=d.S;const v=location.hash.slice(1);if(['burg','karte','schlacht'].includes(v))S.v=v;render();const ro=new ResizeObserver(fit);ro.observe($('world'));fit();$('stage').scrollLeft=($('world').clientWidth-$('stage').clientWidth)/2};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({S}));hot?.ready?hot.ready(boot):boot(hot?.data);
+}
+</script></body></html>
