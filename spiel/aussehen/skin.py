@@ -1,0 +1,52 @@
+"""Zieht dem Spiel das Aussehen an: ui_basis.html + haut.css + feld.js + klang.js -> ui.html. Danach bau.py."""
+import base64
+s=open('ui_basis.html').read()
+def r(a,b,n=1):
+    global s
+    assert s.count(a)==n,(s.count(a),a[:110]);s=s.replace(a,b)
+b64=lambda f:base64.b64encode(open(f,'rb').read()).decode()
+css=open('haut.css').read()
+for k,f in(('@FK@','fk.woff2'),('@F4@','f4.woff2'),('@F7@','f7.woff2'),('@PG@','perg.webp')):css=css.replace(k,b64(f))
+r('</style></head>',css+'</style></head>')
+r('<div id="o"><div id="r"></div></div>','<div id="o"><div id="r"></div><div id="jw"></div></div>');r('<div id="l"></div>','<div id="fx"></div><div id="l"></div>')
+# Symbole etwas groesser, weil sie jetzt in Kacheln sitzen
+r("const ic=(n,g=22,st='')=>{const x=IC[n];","const ic=(n,g=22,st='')=>{const x=IC[n];if(g>=20&&g<44&&innerHeight>640)g+=4;")
+# Schlacht
+a=s.index("function kaS(){");b=s.index("const zieh=",a);c=s.index("function endeS(",b)
+alt=s[a:b];q=alt.index('<div class="q d">${kn(`Reserve');unten=alt[q:].replace('<div class="q d">${kn(`Reserve','<div class="q d bz">${kn(`Reserve',1).replace("seit(0,3).replace(/<br>/g,', ')","seit3")
+s=s[:a]+"""const KH={A:'Angriff',H:'Halten',L:'Lauern',W:'Weichen'};
+function kaS(){const b=B,sicht=s.kampf.wissen,seit3=b.s[0].tr.filter(t=>t.ab==3&&t.n>0).map(t=>Math.ceil(t.n)+' '+K.TYP[t.typ].n).join(', ')||'leer';if(!bef)bef=[...b.s[0].plan||b.s[0].h];
+ return`<div class="kk0"><h2>Runde ${b.runde+1} von 16<span class="k">${K.LAND[b.land].n}, ${K.WETTER[b.wetter].n}${b.mauer>0?`, Mauer ${Math.ceil(b.mauer)}`:''}</span></h2>${kn(['','Ruhig','Schnell','Sofort'][lm.tempo||1],()=>{lm.tempo=(lm.tempo||1)%3+1;lsp();mal()},'" aria-label="Tempo')}${kn(lm.ton===0?'Ton aus':'Ton an',()=>{lm.ton=lm.ton===0?1:0;lsp();mal()})}</div>
+ <div id="bw"><canvas id="bf"></canvas>${[0,1].map(w=>[0,1,2].map(i=>`<div class="hu e${w}" id="hu${w}${i}" data-m="${Math.max(0,b.s[w].moral[i])}" style="top:calc(${i*33.33}% + 4px)">${hudT(b,w,i)}</div>`).join('')).join('')}<div id="bruf"></div></div>
+ <div class="bg"><span></span>${Object.values(KH).map(x=>`<span class="sp">${x}</span>`).join('')}<span class="sp">Feind</span>${[0,1,2].map(i=>{const ab=sicht==2||(sicht==1&&i==1),leer=K.zahl(b.s[1],i)<.5,g=b.s[1].h[i];return`<b>${K.ORT[i]}</b>${'AHLW'.split('').map(h=>kn(ic(h,30),()=>{bef[i]=h;mal()},(bef[i]==h?'an':'')+`" data-o="${h}${i}" aria-label="${K.ORT[i]} ${KH[h]}`)).join('')}<span class="fw" aria-label="Feind will ${leer?'nichts':ab?KH[g]:'unbekannt'}">${leer?'–':ab?ic(g,28):'?'}</span>`}).join('')}</div>
+ """+unten+"""
+const TEMPO=()=>FX?[0,1,2.2,0][lm.tempo||1]:0;let FX=1;
+const spielt=(t,f)=>{$('a').classList.add('spielt');$('l').className='';$('u').innerHTML=`<button class="h v" id="vs">${t}</button>`;$('vs').onclick=f;spk()};
+const nachR=()=>{$('a').classList.remove('spielt');bef=null;if(!B)return;if(B.ende)endeS(0);else mal()};
+const zieh=()=>{if(FELD.laeuft())return;const v=FELD.schnapp(B),t=TEMPO();K.runde(B,bef,()=>R.r(s));if(!t)return nachR();spielt('Vorspulen',()=>FELD.schnell());FELD.runde(v,B,t,nachR)};
+/* Hauptleute fuehren: schnell, aber sichtbar */
+const lass=()=>{if(FELD.laeuft())return;if(!TEMPO()){K.durch(B,'',()=>R.r(s));return nachR()}let halt=0;const w=()=>{if(halt||!B)return;if(B.ende)return nachR();const v=FELD.schnapp(B);K.runde(B,null,()=>R.r(s));FELD.runde(v,B,B.ende?1.3:2.4,w);spk()};spielt('Sofort zum Ende',()=>{halt=1;FELD.sofort();K.durch(B,'',()=>R.r(s));nachR()});w()};
+"""+s[c:]
+r("${kn('Hauptleuten überlassen',()=>{K.durch(B,'',()=>R.r(s));endeS(0)})}","${kn('Hauptleuten überlassen',lass)}")
+r("<p>Roter Balken: Mut des Feindes. Gelb: Euer Mut. Blau: Müdigkeit.</p>","<p>Oben kämpft links, in der Mitte die Mitte, unten rechts. Gelber Balken: Euer Mut. Roter: Mut des Feindes. Blau: Müdigkeit.</p>")
+# Lehrer auf neues Raster
+r("l:()=>document.querySelector('.s3'),u:1","l:()=>$('bw'),u:1")
+r("return document.querySelectorAll('.s3 .bf')[g===undefined?1:g].children[g===undefined?1:2]","return document.querySelector(`[data-o=${g===undefined?'H1':'L'+g}]`)")
+r("Es wird links, in der Mitte und rechts gekämpft. <b>Rot</b> ist der Feind, <b>grün</b> seid Ihr. Der Balken zeigt den Mut. Ist er leer, läuft die Seite davon.","Das ist das Schlachtfeld: oben links, in der Mitte die Mitte, unten rechts. <b>Eure Leute stehen auf der linken Seite.</b> Die Balken zeigen den Mut. Ist er leer, bricht die Reihe.")
+r("Seht Ihr „will angreifen“? Dagegen hilft <b>Lauern</b>.","Ganz rechts seht Ihr, was der Feind vorhat. Hier will er <b>angreifen</b>. Dagegen hilft <b>Lauern</b>.")
+r("Unter dem Feind steht, was er vorhat. Haltet hier erst einmal.","Ganz rechts seht Ihr, was der Feind vorhat. Haltet hier erst einmal.")
+r("{k:'Schlacht',u:1,t:()=>greift()","{k:'Schlacht',t:()=>greift()")
+# Meldungen mit Folgen
+i=s.index("let tz;const sag=");j=s.index("\n",i);s=s[:i]+"let tz;const sag=t=>{if(!t||LE)return;satzNeu=t;setTimeout(()=>{if(satzNeu==t){satzNeu='';toast(t,'')}},0)};"+s[j:]
+r("const m=R.antwort(s,i);if(m)sag(m);","const m=R.antwort(s,i);if(!m&&!LE)siegel();if(m)sag(m);")
+r("()=>{R.woche(s);tab='hof';mal(1)}","()=>{R.woche(s);tab='hof';mal(1);wochenwechsel();$('i').classList.add('neu')}")
+r("function mal(oben){F.length=0;","function mal(oben){if(FELD.laeuft())return;$('a').classList.remove('spielt');$('i').classList.remove('neu');F.length=0;")
+r("spk();lern()}","spk();if(B){FELD.los(B);if(!sch&&!satzNeu)$('t').style.display='none'}else if(!s.frage&&!s.kampf&&!verl&&!s.ende&&!document.querySelector('.dorf')){const q=document.createElement('canvas');q.id='hb';q.setAttribute('aria-hidden','true');$('i').append(q)}HOFB.los();$('jw').innerHTML=jahrband();rueck();lern()}")
+r("if(b&&!b.disabled)F[b.dataset.f]();","if(b&&!b.disabled){TON('tipp');F[b.dataset.f]()}")
+r("return mal(1)}const r=R.kampfende(","return mal(1)}const r=R.kampfende(")
+r("wer0('Kanzler',44)","wer0('Kanzler',42)")
+import re
+m=re.search(r"function lern\(\)\{",s);assert m;s=s[:m.end()]+"$('a').classList.toggle('leh',!!LE);if(FELD.laeuft()){$('l').className='';return}"+s[m.end():]
+k=open('feld.js').read().replace('/*KRIEGERMASSE*/',open('krieger.json').read()).replace('/*KRIEGERBILD*/','data:image/webp;base64,'+b64('krieger.webp'))
+r("\nfrag0=!lm.fertig;mal(1)</script>","\n"+open('klang.js').read()+k+"\nfrag0=!lm.fertig;mal(1);document.fonts&&document.fonts.ready.then(()=>mal())</script>")
+open('ui.html','w').write(s)
