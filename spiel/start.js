@@ -1,0 +1,5 @@
+/* Wie hart ist der Anfang? Gold, Betten, Laune je Startlage; dazu 16 Wochen ohne jedes Zutun */
+global.window=global;require('./kampf.js');require('./reich.js');try{require('./ereignisse.js')}catch(e){}
+const G={};for(let z=1;z<400;z++){const s=R.neu(z*37),L=R.LAGE[s.lage].n;if((G[L]||{n:0}).n>=20)continue;const H=R.haushalt(s),g=G[L]=G[L]||{n:0,gold:s.res.gold,je:0,bett:0,kas:0,frei:0,laune:0,pleite:0,z:{}};g.n++;g.je+=H.e.gold;g.bett+=R.wohn(s)-s.leute-R.soldaten(s);g.kas+=R.platzH(s)-R.soldaten(s);g.frei+=H.frei;g.laune+=R.laune(s).e;for(const[t,w]of H.o.gold)g.z[t]=Math.round(w*10)/10;g.brot=Math.round(H.e.brot);g.kk=Math.round(R.kampfb(s));
+let w=0;for(;w<20;w++){for(let t=0;t<9&&(s.frage||s.kampf);t++)s.kampf?R.kampfende(s,K.durch(R.kampfbau(s,K.TAKTIK.keil))):R.antwort(s,Math.max(0,R.frage(s).opt.findIndex(o=>o.geht)));R.woche(s);if(s.res.gold<1)break}g.pleite+=w}
+for(const k in G){const g=G[k];for(const x of['je','bett','kas','frei','laune','pleite'])g[x]=Math.round(g[x]/g.n*10)/10;console.log(k,JSON.stringify(g))}
