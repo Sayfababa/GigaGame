@@ -1,7 +1,8 @@
 # Symbole
 
-Platzhalter von https://game-icons.net (Lorc, Delapouite und weitere), Lizenz CC BY 3.0
-(https://creativecommons.org/licenses/by/3.0/). Fuer Falkenau eingefaerbt und mit Umriss versehen.
-Die Nennung steht im Spiel unter Chronik, "Ueber die Symbole", und muss bleiben, solange die Symbole benutzt werden.
+Alle Symbole, Karten und Rahmen wurden fuer Falkenau erstellt und liegen in `aussehen/` (`s_*`, `c_*`, `w_*`).
+Welches Bild zu welchem Namen gehoert, steht in `aussehen/bilder.js`.
 
-Auswahl und Farben: `werkzeug/symbole/wahl.js`, erzeugt `sprite.svg` mit `werkzeug/symbole/bau.js` (braucht das Paket `@iconify-json/game-icons`).
+Die frueheren Platzhalter von game-icons.net (CC BY 3.0) sind im Spiel nicht mehr enthalten.
+Sie stecken nur noch in alten Zwischenstaenden und in `werkzeug/symbole` sowie `sprite.svg`, falls vorhanden:
+Wer sie wieder benutzt, muss die Zeichner nennen (Lorc, Delapouite und weitere, https://game-icons.net).

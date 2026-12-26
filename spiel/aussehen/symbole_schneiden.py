@@ -1,7 +1,7 @@
 """Schneidet Symbolboegen (4x4, Magenta) in einzelne quadratische Bilder."""
 import cv2,numpy as np,sys
 from PIL import Image
-S={'i1.png':'A H L W horn reserve fahne schildwall zange flucht keil pfeile mauer0 mauer1 mauer2 turm','i3.png':'eber mari kauf falke tapfer listig treu fromm gierig ehrgeizig jaehzornig milde raeuber bauen sieg niederlage','i2.png':'gold brot holz stein eisen einfluss laune w0 w1 w2 w3 hof dorf reich heer leute'}
+S={'i1.png':'A H L W horn reserve fahne schildwall zange flucht keil pfeile mauer0 mauer1 mauer2 turm','i4.png':'krone siegel buch fest ueben waage taube ringe truhe laterne kirche bauer ritter tor pest karren','i3.png':'eber mari kauf falke tapfer listig treu fromm gierig ehrgeizig jaehzornig milde raeuber bauen sieg niederlage','i2.png':'gold brot holz stein eisen einfluss laune w0 w1 w2 w3 hof dorf reich heer leute'}
 alle=[]
 for f,N in S.items():
     im=np.asarray(Image.open(f).convert('RGB')).astype(float);H,W=im.shape[:2];N=N.split()

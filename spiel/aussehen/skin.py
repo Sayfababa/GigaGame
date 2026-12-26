@@ -14,7 +14,7 @@ css=':root{'+''.join(f"--{n}:url(data:image/webp;base64,{b64(n+'.webp')});" for 
 r('</style></head>',css+'</style></head>')
 r('<div id="o"><div id="r"></div></div>','<div id="o"><div id="r"></div><div id="jw"></div></div>');r('<div id="l"></div>','<div id="fx"></div><div id="l"></div>')
 # Symbole etwas groesser, weil sie jetzt in Kacheln sitzen
-r("const ic=(n,g=22,st='')=>{const x=IC[n];","const ic=(n,g=22,st='')=>{const x=IC[n];if(BIL[n])return bil(BIL[n],Math.round(g*(innerHeight<=640?1:g>=40?1.1:innerHeight<=700?1.15:1.3)),st);if(KLEINB[n]&&g<22)return bil(KLEINB[n],g+3,st);if(PIC[n]&&g>=22)return pic(n,PIC[n],g*(innerHeight>640?1.4:1.2));if(g>=20&&g<44&&innerHeight>640)g+=2;")
+r("const ic=(n,g=22,st='')=>{const x=IC[n];","const ic=(n,g=22,st='')=>{const x=IC[n];if(BIL[n])return bil(BIL[n],Math.round(g*(innerHeight<=640?1:g>=40?1.1:innerHeight<=700?1.15:1.3)),st);if(KLEINB[n]&&g<22)return bil(KLEINB[n],g+3,st);if(PIC[n])return pic(n,PIC[n],g*(innerHeight>640?1.4:1.2));if(g>=20&&g<44&&innerHeight>640)g+=2;")
 # Schlacht
 a=s.index("function kaS(){");b=s.index("const zieh=",a);c=s.index("function endeS(",b)
 alt=s[a:b];q=alt.index('<div class="q d">${kn(`Reserve');unten=alt[q:].replace('<div class="q d">${kn(`Reserve','<div class="q d bz">${kn(`Reserve',1).replace("seit(0,3).replace(/<br>/g,', ')","seit3")
@@ -50,6 +50,11 @@ r("if(R.FU[f].h==w)return sch0(f,g*.86)","if(R.FU[f].h==w)return f=='mari'?pic(.
 r("${wer0(f.wer,54)}","${s.frage.id=='koenigszug'?pic(...POR.koenig,54):wer0(f.wer,54)}")
 r("<span>${D.h}, ${D.n}</span>","<span>${D.h}</span>")
 r("Was er von Euch hält","${f=='mari'?'Was sie von Euch hält':'Was er von Euch hält'}")
+r("x.k=='kirche'?'kirche':x.k","x.k=='kirche'?'kirche2':x.k")
+r("kn('Über die Symbole',auf(()=>`<h2>Symbole</h2><p>Die Symbole sind Platzhalter von game-icons.net (Lorc, Delapouite und andere), Lizenz CC BY 3.0, für Falkenau eingefärbt.</p><p>game-icons.net<br>creativecommons.org/licenses/by/3.0</p>","kn('Über das Spiel',auf(()=>`<h2>Falkenau</h2><p>Bilder und Symbole wurden für dieses Spiel erstellt.</p><p>Schriften: Almendra und Alegreya, frei nach der SIL Open Font License.</p>")
+r("/* Platzhalter-Symbole: game-icons.net, CC BY 3.0, eingefaerbt */","")
+s=re.sub(r'const IC=\{.*?\};','const IC={};',s,count=1);s=s.replace("mi(IC[i]?i:'eigen'","mi(BIL[i]?i:'eigen'")
+r('Heute hättet Ihr ${v.filter(x=>x.ja).length} von 4 nötigen Stimmen','Heute: ${v.filter(x=>x.ja).length} von 4 Stimmen')
 r("spk();lern()}","spk();if(B){FELD.los(B);if(!sch&&!satzNeu)$('t').style.display='none'}else if((s.frage||s.ende||!s.kampf)&&!document.querySelector('.dorf')){const q=document.createElement('div');q.id='hb';q.setAttribute('aria-hidden','true');$('i').append(q)}HOFB.los();$('jw').innerHTML=jahrband();rueck();lern()}")
 r("if(b&&!b.disabled)F[b.dataset.f]();","if(b&&!b.disabled){TON('tipp');$('t').style.display='none';F[b.dataset.f]()}")
 r("return mal(1)}const r=R.kampfende(","return mal(1)}const r=R.kampfende(")
