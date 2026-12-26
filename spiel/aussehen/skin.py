@@ -5,9 +5,12 @@ def r(a,b,n=1):
     global s
     assert s.count(a)==n,(s.count(a),a[:110]);s=s.replace(a,b)
 b64=lambda f:base64.b64encode(open(f,'rb').read()).decode()
-css=open('haut.css').read()
+import re,os
+css=open('haut.css').read()+open('fenster.css').read()
 for k,f in(('@FK@','fk.woff2'),('@F4@','f4.woff2'),('@F7@','f7.woff2'),('@PG@','perg.webp')):css=css.replace(k,b64(f))
 W='data:image/webp;base64,';css=css.replace('@WI@',W+b64('wiese.webp')).replace('@RA@',W+b64('ranke.webp'))
+namen=sorted(set(re.findall(r'url\(@(w_\w+)@\)',css)))
+css=':root{'+''.join(f"--{n}:url(data:image/webp;base64,{b64(n+'.webp')});" for n in namen)+'}'+re.sub(r'url\(@(w_\w+)@\)',r'var(--\1)',css)
 r('</style></head>',css+'</style></head>')
 r('<div id="o"><div id="r"></div></div>','<div id="o"><div id="r"></div><div id="jw"></div></div>');r('<div id="l"></div>','<div id="fx"></div><div id="l"></div>')
 # Symbole etwas groesser, weil sie jetzt in Kacheln sitzen
@@ -41,7 +44,7 @@ r("{k:'Schlacht',u:1,t:()=>greift()","{k:'Schlacht',t:()=>greift()")
 i=s.index("let tz;const sag=");j=s.index("\n",i);s=s[:i]+"let tz;const sag=t=>{if(!t||LE)return;satzNeu=t;setTimeout(()=>{if(satzNeu==t){satzNeu='';toast(t,'')}},0)};"+s[j:]
 r("const m=R.antwort(s,i);if(m)sag(m);","const m=R.antwort(s,i);if(!m&&!LE)siegel();if(m)sag(m);")
 r("()=>{R.woche(s);tab='hof';mal(1)}","()=>{R.woche(s);tab='hof';mal(1);wochenwechsel();$('i').classList.add('neu')}")
-r("function mal(oben){F.length=0;","function mal(oben){if(FELD.laeuft())return;$('a').classList.remove('spielt');$('i').classList.remove('neu');F.length=0;")
+r("function mal(oben){F.length=0;","function mal(oben){if(FELD.laeuft())return;$('a').classList.remove('spielt');$('i').classList.toggle('blatt',!!(s.frage||!B&&(verl||s.ende)));$('i').classList.toggle('erg',!!(!s.frage&&!B&&(verl||s.ende)));$('i').classList.remove('neu');F.length=0;")
 r("spk();lern()}","spk();if(B){FELD.los(B);if(!sch&&!satzNeu)$('t').style.display='none'}else if((s.frage||!s.kampf)&&!s.ende&&!document.querySelector('.dorf')){const q=document.createElement('div');q.id='hb';q.setAttribute('aria-hidden','true');$('i').append(q)}HOFB.los();$('jw').innerHTML=jahrband();rueck();lern()}")
 r("if(b&&!b.disabled)F[b.dataset.f]();","if(b&&!b.disabled){TON('tipp');$('t').style.display='none';F[b.dataset.f]()}")
 r("return mal(1)}const r=R.kampfende(","return mal(1)}const r=R.kampfende(")
