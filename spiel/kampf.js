@@ -35,7 +35,7 @@ function runde(k,befehl,rnd=Math.random){if(k.ende)return k;const L=LAND[k.land]
   let ziel=i,flanke=1;if(alt[1-w].n[i]<.5||(alt[1-w].b[i]&&h=='A')){const j=[1,0,2].filter(j=>j!=i&&Math.abs(j-i)==1&&alt[1-w].n[j]>.5)[0];if(alt[1-w].n[i]<.5){if(j===undefined)continue;ziel=j;flanke=1.5;fl[1-w][j]++}}
   const feind=y.tr.filter(t=>t.ab==ziel&&t.n>0),fn=feind.reduce((z,t)=>z+t.n,0);if(!fn)continue;const kont=t=>feind.reduce((z,u)=>z+(KONTER[t.typ][u.typ]||1)*u.n,0)/fn;
   let breite=L.b*(h=='A'?1.3:1);if(k.mauer&&w!=k.vert)breite*=1-.1*k.mauer;let platz=breite,nah=0,fern=0;
-  for(const t of me.slice().sort((a,b)=>TYP[b.typ].a-TYP[a.typ].a)){const T=TYP[t.typ],q=(1+.09*t.rang)*(1+.035*t.krieg)*x.bonus,re=t.typ=='reiter'?L.r*We.r*(h=='A'?1.15:.8):1,sp=t.typ=='speer'&&h=='H'?1.12:1;
+  for(const t of me.slice().sort((a,b)=>TYP[b.typ].a-TYP[a.typ].a)){const T=TYP[t.typ],q=(1+.09*t.rang)*(1+.035*t.krieg)*(t.zug&&t.zug==h?1.14:1)*x.bonus,re=t.typ=='reiter'?L.r*We.r*(h=='A'?1.15:.8):1,sp=t.typ=='speer'&&h=='H'?1.12:1;
    if(T.s)fern+=Math.min(t.n,16)*T.s*q*kont(t)*L.f*We.f*(L.h&&w==k.vert?1.25:1);else{const m=Math.min(t.n,platz);platz-=m;nah+=m*T.a*q*re*sp*kont(t)}}
   const lau=h=='L'?(x.vor[i]=='L'?.65:1)*(L.l||1)*(We.l||1):1,gg=y.h[ziel];let d=nah*NAH[h][gg]*lau*flanke+fern*FERN[h]*TREFF[gg];
   if(L.h&&w==k.vert)d*=L.h;if(k.mauer&&w==k.vert)d*=1+.07*k.mauer;if(L.w&&h!='A'&&gg=='A')d*=L.w;if(k.mauer&&w!=k.vert)d*=1-.06*k.mauer;

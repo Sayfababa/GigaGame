@@ -1,0 +1,3 @@
+/* Zaehlen Befehle in ganzen Partien? Sieg je Kampfart, mit und ohne */
+const{spiel}=require('./bot.js');const N=+process.argv[2]||60;const o=JSON.parse(process.argv[3]||'{}'),q={};let j=0,k=0,ki=0;for(let i=0;i<N;i++){const s=spiel('klug',700+i*53,{...o,z:i});j+=s.ende.j;k+=s.ende.koenig;ki+=s.ende.v.find(x=>x.k=='kirche').ja;for(const x of s.v2){const a=x[1]=='raeuber'?'Räuber '+x[2]:x[1]=='schar'?'Schar':x[2];q[a]=q[a]||[0,0];q[a][x[3]=='sieg'?0:1]++}}
+console.log(JSON.stringify(o),'Stimmen',(j/N).toFixed(2),'König',(k/N*100).toFixed(0)+'%','Kirche',(ki/N*100).toFixed(0)+'%',Object.entries(q).map(([a,[x,y]])=>`${a} ${Math.round(x/(x+y)*100)}% von ${x+y}`).join(', '))
