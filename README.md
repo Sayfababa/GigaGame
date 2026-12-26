@@ -12,7 +12,15 @@
 - `bilder/puppen/teile`: die Einzelteile dazu mit Gelenkpunkten
 - `werkzeug/ruestkammer`: erzeugt Teile und Seite
 
-## Stil: kolorierter Holzschnitt
+## Aktueller Stil: flacher Vektorstil
+
+Saubere Flächen, dicke dunkle Außenlinie, dünne Innenlinien, gedeckte echte Metall-, Leder- und Stofffarben. Er ersetzt den Holzschnitt.
+
+- `bilder/puppen/flach`: alle Teile (`_rand` = Außenlinie, `F1` = Herrscherfarbe), Gelenke in `b.json`
+- `bilder/uebersicht/heerschau.png`: alle 19 Krieger
+- `werkzeug/flacher_stil`: `neu_teile.py` zeichnet die Teile, `neu_back.js` baut die Seite
+
+## Früherer Stil: kolorierter Holzschnitt
 
 Kräftige, leicht unregelmäßige dunkelbraune Tuschekontur, innen feinere Linien. Gedeckte Erdfarben: Ziegelrot, Ocker, Lederbraun, Eisengrau. Zwei bis drei harte Schattenstufen, Licht von links oben, kurze Schraffuren, leicht fleckige Farbe wie auf altem Pergament. Stämmige Proportionen, klare Silhouette, wenige typische Details. Keine weichen Verläufe, kein Hochglanz, keine Fotos, keine Pixelgrafik.
 

@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Rüstkammer</title>
+<meta name="claude:search" content="Rüstkammer für mittelalterliche Spielfiguren in sauberem Vektorstil. Neunzehn fertige Krieger aus fünf Truppengattungen und vier Sonderfiguren, dazu Helm, Rumpf, Arme, Beine, Schild, Rücken und Schärpe einzeln zum Wechseln. Die Kämpfer stehen, gehen, greifen an, fallen, duellieren sich oder treten alle zusammen zur Heerschau an.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#cdb888;color:#2b1a10;font:17px/1.4 "Alegreya",Georgia,serif;overflow-x:clip;display:flex;flex-direction:column;min-height:100dvh;-webkit-user-select:none;user-select:none}
+h1{font:600 24px/1.05 "Alegreya",Georgia,serif;margin:14px 16px 0;text-align:center}
+#b{position:sticky;top:0;z-index:1;background:#cdb888;flex:1 0 320px;min-height:320px;width:100%;display:block;touch-action:manipulation}
+nav{background:#4a2f1c;padding:14px 12px 18px;display:grid;gap:12px;justify-items:center}
+#wu{width:100%;max-width:560px}nav div{display:grid;gap:8px;width:100%;max-width:560px}
+#m{grid-template-columns:repeat(3,1fr)}#w{grid-template-columns:repeat(6,1fr)}#w button{grid-column:span 2}#w button:nth-child(n+4){grid-column:span 3}#s{grid-template-columns:repeat(3,1fr)}#s button{font-size:15px;padding:6px 2px}#x{grid-template-columns:repeat(2,1fr)}h2{font:600 19px/1.1 'Alegreya',Georgia,serif;color:#e2cf9f;margin:8px 0 -4px;width:100%;max-width:560px}#k{grid-template-columns:repeat(2,1fr)}#k button{display:grid;gap:2px;font-size:18px}#k button:last-child{grid-column:1/-1}#k button:disabled{opacity:.6;cursor:default}#k small{font:400 15px/1.1 inherit;font-family:inherit;color:#5a3a22}
+#f{grid-template-columns:repeat(4,1fr)}#o{grid-template-columns:repeat(2,1fr)}
+button{font:600 17px/1.1 "Alegreya",Georgia,serif;color:#2b1a10;background:#e2cf9f;border:2px solid #2b1a10;border-radius:7px 9px 6px 10px;min-height:48px;padding:6px 4px;cursor:pointer;touch-action:manipulation}
+button[aria-pressed=true]{background:#2f4f7a;color:#fff6df}
+button:active{transform:translateY(2px)}button:focus-visible{outline:3px solid #fff6df;outline-offset:2px}
+#f button{color:#fff6df;background:var(--c)}#f button[aria-pressed=true]{box-shadow:0 0 0 3px #fff6df}
+</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@400;600&display=swap">
+</head><body>
+<h1>Rüstkammer</h1>
+<canvas id="b" role="img" aria-label="Animierter Kämpfer in der gewählten Rüstung"></canvas>
+<nav><div id="m"></div><h2>Truppe</h2><div id="w"></div><div id="s"></div><h2>Besondere Krieger</h2><div id="x"></div><h2>Farbe des Herrschers</h2><div id="f"></div><h2>Einzelne Teile</h2><div id="k"></div><button id="wu">Würfeln</button><div id="o"><button id="slow" aria-pressed="false">Zeitlupe</button><button id="jo" aria-pressed="false">Gelenke zeigen</button></div></nav>
+<script id="daten" type="application/json">/*DATEN*/</script>
+<script>{
+const D=JSON.parse(document.getElementById('daten').textContent),IM={},$=i=>document.getElementById(i);
+const cv=$('b'),c=cv.getContext('2d'),M=Math,rad=M.PI/180;
+/* Skelett: Drehpunkt jedes Teils in Bildmaßen der Vorlage */
+const G={huefte:[163,160],kopf:[165,95],schulter:[137,106],ellbogen:[125,131],hand:[126,162],schild:[184,104],bein:[178,176],knie:[182,205],knoechel:[183,229]};
+/* Hinterer Arm: dieselben Armteile, etwas kleiner und anders gedreht */
+const FERN=.9,AO=-40,AU=-60;
+/* Hüften im Bild und Standhöhe der Knöchel: A = vorderes, B = hinteres Bein */
+const HU={A:[149,177],B:[175,175]},ST={A:236,B:229},BALL=[13,12],FERSE=[-6,11];
+/* Haltung: Winkel in Grad gegenüber der Ruhe, alle absolut. ko=Körper, k=Kopf, o/u/s=Oberarm/Unterarm/Schwert, d=Schildarm, a1/a2 und b1/b2=Beine, x=Schritt, fall=Umkippen */
+const R={ko:0,k:0,o:0,u:0,s:0,d:0,a1:0,a2:0,b1:0,b2:0,rock:0,x:0,fall:0,hy:0,ax:0,ay:0,bx:0,by:0,wa:0,wx:0,wy:0,bs:0,el:0,ex:0,ey:0,zug:0,pf:0,sn:0};
+const p=o=>({...R,...o});
+const soft=t=>t*t*(3-2*t),hart=t=>t*t*t,aus=t=>1-(1-t)**3,lin=t=>t;
+const HIEB=[[0,p({}),soft],
+ [.34,p({ko:-7,k:4,o:-172,u:-186,s:-186,d:10,a1:-2,a2:4,b1:-9,b2:-2,x:-3}),soft],
+ [.46,p({ko:-9,k:5,o:-180,u:-200,s:-204,d:12,a1:-2,a2:5,b1:-12,b2:0,x:-4}),lin],
+ [.56,p({ko:11,k:-4,o:-98,u:-88,s:-40,d:-10,a1:13,a2:20,b1:-13,b2:-3,x:15}),hart],
+ [.63,p({ko:15,k:-7,o:-44,u:-52,s:18,d:-14,a1:16,a2:24,b1:-15,b2:-2,x:18}),aus],
+ [.82,p({ko:14,k:-6,o:-41,u:-48,s:23,d:-13,a1:15,a2:22,b1:-14,b2:-2,x:17}),lin],
+ [1.25,p({}),soft]];
+const FALL=[[0,p({}),soft],
+ [.14,p({ko:-13,k:-12,o:22,u:8,s:-12,d:-26,a1:-3,b1:-6,x:-5}),aus],
+ [.42,p({ko:-4,k:14,o:12,u:-14,s:6,d:-8,a1:-16,a2:30,b1:-22,b2:26,x:-9}),soft],
+ [.92,p({ko:-8,k:-6,o:6,u:14,s:62,d:-20,a1:-6,a2:4,b1:-14,b2:10,x:-22,fall:-88}),hart],
+ [1.02,p({ko:-3,k:3,o:-6,u:4,s:66,d:-6,a1:0,a2:3,b1:-2,b2:6,x:-24,fall:-79}),aus],
+ [1.14,p({ko:-6,k:-3,o:-12,u:-2,s:64,d:-10,a1:-2,a2:4,b1:4,b2:9,x:-24,fall:-88}),soft],
+ [2.7,p({ko:-6,k:-3,o:-12,u:-2,s:64,d:-10,a1:-2,a2:4,b1:4,b2:9,x:-24,fall:-88}),lin],
+ [3.3,p({}),soft]];
+const TREFF=[[0,p({}),soft],[.09,p({ko:-12,k:-12,o:12,u:2,s:-8,d:-22,a1:-2,b1:-5,x:-7}),aus],[.2,p({ko:-10,k:-5,o:10,u:0,s:-6,d:-20,x:-9}),lin],[.55,p({}),soft]];
+const mix=(a,b,t)=>{const o={};for(const k in R)o[k]=a[k]+(b[k]-a[k])*t;return o};
+const folge=(K,t)=>{for(let i=1;i<K.length;i++)if(t<K[i][0])return mix(K[i-1][1],K[i][1],K[i][2]((t-K[i-1][0])/(K[i][0]-K[i-1][0])));return K[K.length-1][1]};
+const stehen=t=>{const a=M.sin(t*2.1),b=M.sin(t*2.1-.7);return p({ko:a*.9,k:-a*1.1+M.sin(t*.63)*2,o:b*1.8,u:b*2.6,s:b*3.4,d:-b*1.6,hy:a*.7})};
+/* Gang: Der Fuß steht 60 % der Zeit fest am Boden und wandert genau so schnell zurück, wie der Boden läuft */
+const TAKT=1.02,SCHRITT=26,STAND=.6,TEMPO=2*SCHRITT/(STAND*TAKT);
+const zw=(a,b,x)=>soft(M.max(0,M.min(1,(x-a)/(b-a))));
+function fuss(f){f=(f%1+1)%1;let x,hoch=0,w;
+ if(f<STAND){x=SCHRITT-2*SCHRITT*f/STAND;w=-20*(1-zw(0,.1,f))+38*zw(.36,STAND,f)}
+ else{const v=(f-STAND)/(1-STAND);x=-SCHRITT+2*SCHRITT*(v*.35+soft(v)*.65);hoch=M.sin(v*M.PI)**1.2*8;w=38-58*zw(.05,.85,v)}
+ return{x,hoch,w}}
+const gehen=t=>{const f=t/TAKT,W2=2*M.PI,s=M.cos(f*W2),v=M.cos(f*W2-.5);
+ return p({ko:5+M.cos(2*f*W2)*.7,k:-4-M.cos(2*f*W2)*.9,o:s*19+1,u:v*21-13,s:v*7-9,d:-s*5,rock:-M.cos(f*W2-.9)*.07,hy:5.2+2*M.cos(2*f*W2+.35),gang:[fuss(f),fuss(f+.5)]})};
+/* Waffen. ax/ay = Ziel der vorderen Hand, bx/by = Ziel der hinteren Hand, wa = Winkel der Waffe, wx/wy = Lage der Armbrust,
+   bs = Abstand der zweiten Hand am Schaft, zug = Sehne gespannt, pf = Pfeil liegt auf, sn = Hand an der Armbrustsehne, el/ex/ey = Ellbogen beim Spannen */
+const SP={ax:126,ay:162,wa:-83},HE={ax:126,ay:163,wa:-43,bs:46},BO={ax:124,ay:162,bx:206,by:148,wa:10,ex:111,ey:97},AB={wx:150,wy:148,wa:16,zug:1,pf:1};
+const kt=(g,L)=>L.map(([t,o,e])=>[t,p({...g,...o}),e||soft]);
+const WA=[{n:'Schwert',dauer:1.25,treff:.57,ab:80,takt:HIEB,ruhe:{},klinge:[[70,35],[95,47]],spur:[.46,.63]},
+{n:'Speer',dauer:1.45,treff:.62,ab:104,ruhe:SP,tot:{wa:-92},takt:kt(SP,[[0,{}],
+ [.32,{ax:119,ay:128,wa:-4,ko:-5,k:3,d:6,a1:-2,a2:4,b1:-8,x:-3}],
+ [.5,{ax:104,ay:125,wa:-3,ko:-10,k:6,d:10,a1:-3,a2:5,b1:-12,x:-6}],
+ [.62,{ax:188,ay:119,wa:3,ko:13,k:-6,d:-12,a1:15,a2:22,b1:-15,b2:-2,x:19},hart],
+ [.78,{ax:184,ay:121,wa:4,ko:13,k:-6,d:-12,a1:15,a2:22,b1:-15,b2:-2,x:19},aus],
+ [1,{ax:128,ay:134,wa:-14,ko:2,a1:4,a2:6,b1:-5,x:6}],[1.45,{}]])},
+{n:'Hellebarde',beide:1,dauer:1.7,treff:.72,ab:90,ruhe:HE,tot:{wa:-92},klinge:[[72,0],[104,14]],spur:[.58,.8],takt:kt(HE,[[0,{}],
+ [.42,{ax:148,ay:112,wa:-112,bs:34,ko:-8,k:5,a1:-2,a2:4,b1:-10,x:-4}],
+ [.58,{ax:148,ay:108,wa:-124,bs:33,ko:-11,k:6,a1:-3,a2:5,b1:-13,x:-5}],
+ [.72,{ax:158,ay:134,wa:-6,bs:42,ko:13,k:-5,a1:14,a2:21,b1:-14,b2:-3,x:16},hart],
+ [.8,{ax:154,ay:142,wa:16,bs:42,ko:17,k:-8,a1:17,a2:25,b1:-15,b2:-2,x:19},aus],
+ [1.05,{ax:153,ay:143,wa:19,bs:42,ko:16,k:-7,a1:16,a2:24,b1:-15,b2:-2,x:18},lin],[1.7,{}]])},
+{n:'Bogen',beide:1,fern:1,dauer:2.7,treff:1.62,ab:135,flug:'pfeil',ruhe:BO,tot:{wa:4,bx:176,by:146},takt:kt(BO,[[0,{}],
+ [.34,{ax:116,ay:152,bx:212,by:128,wa:4,k:-6}],
+ [.42,{ax:116,ay:148,bx:216,by:124,wa:3,k:-6,pf:1},lin],
+ [.8,{ax:204,ay:106,bx:220,by:106,wa:0,pf:1,zug:1,ko:2}],
+ [1.28,{ax:153,ay:97,bx:238,by:100,wa:0,pf:1,zug:1,ko:-4,k:2,el:1,ex:111,ey:97,a1:5,a2:8,b1:-6,x:2}],
+ [1.62,{ax:151,ay:97,bx:238,by:100,wa:0,pf:1,zug:1,ko:-5,k:2,el:1,ex:109,ey:97,a1:5,a2:8,b1:-6,x:2},lin],
+ [1.66,{ax:143,ay:96,bx:240,by:100,wa:2,ko:-4,k:2,el:1,ex:105,ey:99,a1:5,a2:8,b1:-6,x:2},aus],
+ [1.95,{ax:140,ay:98,bx:238,by:101,wa:4,ko:-3,k:1,el:1,ex:106,ey:103,a1:4,a2:7,b1:-5,x:2}],[2.7,{}]])},
+{n:'Armbrust',beide:1,fern:1,dauer:3.5,treff:1,ab:135,flug:'bolzen',ruhe:AB,tot:{wa:78,wx:146,wy:140},takt:kt(AB,[[0,{}],
+ [.55,{wx:166,wy:98,wa:0,ko:3,k:3,a1:5,a2:8,b1:-6,x:2}],[1,{wx:166,wy:98,wa:0,ko:3,k:3,a1:5,a2:8,b1:-6,x:2},lin],
+ [1.05,{wx:158,wy:96,wa:-6,zug:0,pf:0,ko:-3,k:0,a1:5,a2:8,b1:-6,x:0},aus],
+ [1.25,{wx:163,wy:99,wa:0,zug:0,pf:0,ko:1,k:2,a1:4,a2:7,b1:-5,x:1}],
+ [1.7,{wx:148,wy:136,wa:26,zug:0,pf:0,ko:6,k:8}],[1.95,{wx:148,wy:136,wa:26,zug:0,pf:0,sn:1,ko:9,k:8}],
+ [2.4,{wx:150,wy:134,wa:24,zug:1,pf:0,sn:1,ko:-3,k:10},hart],[2.7,{wx:150,wy:140,wa:20,zug:1,pf:0,k:8}],
+ [2.85,{wx:150,wy:142,wa:19,zug:1,pf:1,sn:.6,k:8}],[3.5,{}]])}];
+/* Bewegung ohne Angriff bekommt die Grundhaltung der Waffe dazu */
+function halt(h,w,u){const g=WA[w];if(!w)return h;const o={...h,...{ax:0,ay:0,bx:0,by:0,bs:0,wx:0,wy:0,wa:0,zug:0,pf:0},...g.ruhe},S=h.gang?(h.o-1)/19:0;
+ if(u!==undefined){const f=zw(.3,.9,u)*(1-zw(2.7,3.3,u));for(const k in g.tot)o[k]+=(g.tot[k]-g.ruhe[k])*f}
+ else if(h.gang){if(w==1||w==3){o.ax-=S*17;o.ay-=M.abs(S)*2}if(w==1)o.wa+=S*3;if(w==3){o.bx+=S*5;o.wa+=S*4}if(w==2)o.wa+=S*2.5;if(w==4){o.wy+=S*1.5;o.wa-=S*2}}
+ else{const b=h.o*.5;o.ay+=b*.6;o.by&&(o.by+=b*.6);o.wy&&(o.wy+=b*.6);o.wa+=b*.7}
+ return o}
+/* Kleiderschrank: alles sitzt an denselben Gelenken */
+const WAHL={kopf:['Helm',['Bundhaube','Strohhut','Kapuze','Eisenhut','Kettenhaube','Nasalhelm','Schaller','Schaller mit Bart','Hundsgugel','Topfhelm','Beckenhaube','Kronenhelm']],
+ rumpf:['Rumpf',['Gambeson','Wollkittel','Lederwams','Steppjacke','Kettenhemd','Wappenrock','Brigantine','Lederbrigantine','Schuppenpanzer','Halbharnisch','Ritterrock','Plattenharnisch','Königsharnisch']],
+ arm:['Arme',['Stoffärmel','Lederarmschutz','Ärmel, Handschuhe','Kettenärmel','Kette und Platte','Plattenarme','Königliche Arme']],
+ bein:['Beine',['Wollhose','Lederstiefel','Wickelbinden','Kette und Knie','Halbe Schienen','Plattenbeine','Königliche Beine']],
+ schild:['Schild',['Rundschild','Buckler','Langschild','Wappenschild','Ohne']],ruecken:['Rücken',['Ohne','Umhang','Pavese']],schaerpe:['Schärpe',['Ohne','Umgelegt']]};
+const TK=Object.keys(WAHL),tr=(n,kopf,rumpf,arm,bein,schild,ruecken,schaerpe,waffe)=>({n,kopf,rumpf,arm,bein,schild,ruecken,schaerpe,waffe});
+/* Je Truppengattung drei Stufen */
+const TRUPPE=[[tr('Dorfwehr',0,0,0,0,0,0,1,0),tr('Waffenknecht',4,5,3,3,2,0,0,0),tr('Ritter',9,10,5,5,3,1,0,0)],
+[tr('Landwehr',1,1,0,2,0,0,0,1),tr('Speerknecht',3,4,3,1,2,0,1,1),tr('Schwerer Speer',8,6,4,4,3,0,0,1)],
+[tr('Stadtwache',3,0,0,1,4,0,1,2),tr('Hellebardier',6,6,3,3,4,0,0,2),tr('Harnischwache',7,11,5,5,4,0,1,2)],
+[tr('Jäger',2,1,1,0,4,0,0,3),tr('Bogenschütze',6,3,1,1,4,0,0,3),tr('Meisterschütze',4,6,3,3,4,0,0,3)],
+[tr('Armbruster',0,3,0,0,4,0,0,4),tr('Söldnerschütze',3,5,3,1,4,0,0,4),tr('Pavesenträger',10,9,4,4,4,2,0,4)]];
+const SONDER=[tr('Räuber',2,2,0,2,1,0,0,0),tr('Söldner',3,7,2,1,4,0,0,2),tr('Leibwache',5,8,4,4,2,1,0,1),tr('Herrscher',11,12,6,6,3,1,0,0)];
+const ALLE=[...TRUPPE.flat(),...SONDER];
+const zufall=()=>{const o={};for(const k of TK)o[k]=M.random()*WAHL[k][1].length|0;return o};
+let klasse=0,kleid={...TRUPPE[0][2]},feind={...TRUPPE[0][1]};
+const dreh=(q,m,g)=>{const s=M.sin(g*rad),k=M.cos(g*rad),x=q[0]-m[0],y=q[1]-m[1];return[x*k-y*s,x*s+y*k]};
+const plus=(a,b)=>[a[0]+b[0],a[1]+b[1]];
+const vek=(a,b)=>[b[0]-a[0],b[1]-a[1]],lang=v=>M.hypot(v[0],v[1]),ri=v=>M.atan2(v[1],v[0])/rad;
+const V1=vek(G.bein,G.knie),V2=vek(G.knie,G.knoechel),L1=lang(V1),L2=lang(V2);
+/* Gelenke berechnen. Beim Gehen gibt der Fuß die Lage vor und das Knie folgt, sonst umgekehrt */
+function skelett(h,w=0){const J={},g=h.gang;
+ if(g){for(const[n,q]of[['A',g[0]],['B',g[1]]]){const H=J['h'+n]=[HU[n][0]+(n=='A'?7:-7)+q.x*.34,HU[n][1]+h.hy],c0=q.w>0?BALL:FERSE,d=dreh(c0,[0,0],q.w);
+   let T=[163+q.x+c0[0]-d[0],ST[n]+c0[1]-d[1]-q.hoch],v=vek(H,T),l=lang(v);const L=M.min(l,L1+L2-.15);/* Bein zu kurz: Hüfte gibt unter dem Rock nach, der Fuß bleibt stehen */H[0]+=v[0]*(1-L/l);H[1]+=v[1]*(1-L/l);v=[v[0]/l*L,v[1]/l*L];
+   const z=(L1*L1+L*L-L2*L2)/(2*L),k=M.sqrt(M.max(0,L1*L1-z*z)),e=[v[0]/L,v[1]/L];
+   J['k'+n]=[H[0]+e[0]*z+e[1]*k,H[1]+e[1]*z-e[0]*k];J['f'+n]=plus(H,v);J['w'+n]=[ri(vek(H,J['k'+n]))-ri(V1),ri(vek(J['k'+n],J['f'+n]))-ri(V2),q.w]}
+ }else{let t=-1e9;for(const[n,a,b,o]of[['A',h.a1+14,h.a2+9,h.a2],['B',h.b1-1,h.b2,h.b2]]){const H=J['h'+n]=[HU[n][0]+h.x,HU[n][1]],K=J['k'+n]=plus(H,dreh(V1,[0,0],a)),F=J['f'+n]=plus(K,dreh(V2,[0,0],b)),w=h.fall?o:o*.45;J['w'+n]=[a,b,w];
+   for(const c0 of[BALL,FERSE])t=M.max(t,F[1]+dreh(c0,[0,0],w)[1]-ST[n]-12)}
+  for(const n of['hA','kA','fA','hB','kB','fB'])J[n][1]-=t;J.t=t}
+ const am=(n,e,w)=>J[n]=plus(J[e],dreh(G[n],G[e],w));
+ J.huefte=[G.huefte[0]+h.x,G.huefte[1]+h.hy-(J.t||0)];am('kopf','huefte',h.ko);am('schulter','huefte',h.ko);am('schild','huefte',h.ko);am('ellbogen','schulter',h.o);am('hand','ellbogen',h.u);
+ const D2=h.d+h.ko*.5,v=(a,b,w)=>dreh(vek(G[a],G[b]),[0,0],w).map(x=>x*FERN);J.ell2=plus(J.schild,v('schulter','ellbogen',AO+D2));J.hand2=plus(J.ell2,v('ellbogen','hand',AU+D2*1.3));
+ if(w){const an=(x,y)=>am2([x,y]),am2=q=>plus(J.huefte,dreh(q,G.huefte,h.ko));
+  const L=[lang(vek(G.schulter,G.ellbogen)),lang(vek(G.ellbogen,G.hand))];
+  /* Arm zur Hand hin beugen; reicht er nicht, streckt er sich ganz */
+  const beug=(S,T,f,g=1)=>{const v=vek(S,T),a=L[0]*f,b=L[1]*f,l=M.max(lang(v),7),d=M.min(l,a+b-.2),z=M.max(-a,M.min(a,(a*a+d*d-b*b)/(2*d))),k=M.sqrt(a*a-z*z),e=[v[0]/l,v[1]/l],q=l/d;return[S[0]+(e[0]*z-e[1]*k*g)*q,S[1]+(e[1]*z+e[0]*k*g)*q]};
+  let H=an(h.ax,h.ay),F;
+  if(w==1)J.waffe=H;
+  if(w==2){J.waffe=H;F=plus(H,dreh([h.bs,0],[0,0],h.wa))}
+  if(w==3){F=an(h.bx,h.by);J.waffe=F}
+  if(w==4){const Q=J.waffe=an(h.wx,h.wy),a=plus(Q,dreh([1,3],[0,0],h.wa)),b=plus(Q,dreh([41-29*h.zug,-5],[0,0],h.wa));H=[a[0]+(b[0]-a[0])*h.sn,a[1]+(b[1]-a[1])*h.sn];F=plus(Q,dreh([31,3],[0,0],h.wa))}
+  J.hand=H;const e=beug(J.schulter,H,1),x=an(h.ex,h.ey);J.ellbogen=[e[0]+(x[0]-e[0])*h.el,e[1]+(x[1]-e[1])*h.el];
+  if(F){J.hand2=F;J.ell2=beug(J.schild,F,FERN,w==2?zw(-14,14,F[0]-J.schild[0])*2-1:1)}}
+ return J}
+let RAND=0,farbe='rot',modus='stehen',t0=0,T=0,langsam=false,gel=false,W=0,H=0,dpr=1,staub=[],spur=[];
+function figur(h,f,sp,ox,oy,z,wer,K){const w=K.waffe,Q=WA[w],J=skelett(h,w);c.save();c.translate(ox,oy);c.scale(sp*z,z);
+ const L=M.abs(h.fall)/83;c.fillStyle='rgba(92,64,36,.3)';c.beginPath();c.ellipse(h.x-L*112,-5+L*3,46+L*66,9+L*3,0,0,7);c.fill();
+ c.translate(-163,-250);
+ if(h.fall){const q=[124+h.x,250];c.translate(q[0],q[1]-L*4);c.rotate(h.fall*rad);c.translate(-q[0],-q[1])}
+ /* Spur der Klinge: die letzten Augenblicke des Hiebs nachgerechnet */
+ if(Q.spur&&wer.u>Q.spur[0]+.01&&wer.u<Q.spur[1]+.11){const[s0,s1]=Q.spur,q=[],e=M.min(wer.u,s1),v0=M.max(s0,wer.u-.11);for(let i=0;i<=40;i++){const a=folge(Q.takt,v0+i/40*(e-v0)),k=skelett(a,w);q.push(Q.klinge.map(x=>plus(w?k.waffe:k.hand,dreh(x,[0,0],w?a.wa:a.s))))}
+  if(e>wer.u-.11){c.fillStyle='#fff6df';for(let i=1;i<q.length;i++){const f=i/40,m=(o,n)=>[o[1][0]+(o[0][0]-o[1][0])*n,o[1][1]+(o[0][1]-o[1][1])*n];c.globalAlpha=f*.6;c.beginPath();c.moveTo(...q[i-1][1]);c.lineTo(...q[i][1]);c.lineTo(...m(q[i],f));c.lineTo(...m(q[i-1],f-1/40));c.fill()}c.globalAlpha=1}}
+ const mal=(n,q,a,k,o={})=>{const P=D.teil[n],e=RAND?n+'_rand':P.f?n+'_'+f:n,i=IM[!RAND&&o.fern?e+'_fern':e],B=P.b;c.save();c.translate(...q);if(o.fern&&o.z)c.scale(1,1);c.rotate(a*rad);
+  /* Teile anderer Vorlagen auf unsere Knochenlänge bringen */
+  if(o.v){const s=vek(P.p,P.q),w=ri(o.v);if(o.z)c.scale(o.z,o.z);c.rotate(w*rad);c.scale(lang(o.v)/lang(s),1);c.rotate(-ri(s)*rad)}
+  c.translate(-P.p[0],-P.p[1]);
+  if(k){const g=148-160+P.p[1],v=(g-B[1])/B[3],y=i.height*v;c.drawImage(i,0,0,i.width,y+1,B[0],B[1],B[2],B[3]*v+B[3]/i.height);c.transform(1,0,k,1,-g*k,0);c.drawImage(i,0,y,i.width,i.height-y,B[0],g,B[2],B[3]*(1-v))}
+  else c.drawImage(i,B[0],B[1],B[2],B[3]);c.restore()};
+ const VO=vek(G.schulter,G.ellbogen),VU=vek(G.ellbogen,G.hand),a=K.arm+1,l=K.bein+1,D2=h.d+h.ko*.5;
+ const arm=(o,u,qo,qu,e)=>{const x=()=>mal('ober'+a,qo,o,0,{v:VO,...e}),y=()=>mal('unter'+a,qu,u,0,{v:VU,...e});(x(),y())};
+ const schild=()=>!Q.beide&&K.schild<4&&mal('schild'+(K.schild+1),J.hand2,D2);
+ const alles=()=>{if(K.ruecken)mal('ruecken'+K.ruecken,J.huefte,h.ko*(K.ruecken==1?.4:1),K.ruecken==1?h.rock*1.6+.06:0);
+ /* Arme mit Waffe: Richtung kommt direkt aus den Gelenken */
+ const armV=(S,E,H,e)=>{const g=e.z||1,v=(a,b)=>vek(a,b).map(x=>x/g),x=()=>mal('ober'+a,S,0,0,{...e,v:v(S,E)}),y=()=>mal('unter'+a,E,0,0,{...e,v:v(E,H)});(x(),y())};
+ if(!Q.beide)arm(AO+D2,AU+D2*1.3,J.schild,J.ell2,{fern:1,z:FERN});
+ for(const n of['B','A']){const e={fern:n=='B'},w=J['w'+n],x=()=>mal('schenkel'+l,J['h'+n],w[0],0,{v:V1,...e}),y=()=>mal('schaft'+l,J['k'+n],w[1],0,{v:V2,...e});if(l<4)x();mal('fuss'+l,J['f'+n],w[2],0,e);y();if(l>3)x()}
+ mal('rumpf'+(K.rumpf+1),J.huefte,h.ko,h.rock);if(K.schaerpe)mal('schaerpe',J.huefte,h.ko,h.rock);
+ if(Q.fern)mal(w==3?'koecher':'bolzenkoecher',plus(J.huefte,dreh([137,151],G.huefte,h.ko)),h.ko+14-h.rock*60);
+ mal('kopf'+(K.kopf+1),J.kopf,h.k+h.ko);
+ schild();
+ const hinten=()=>armV(J.schild,J.ell2,J.hand2,{z:FERN}),vorn=()=>armV(J.schulter,J.ellbogen,J.hand,{});
+ const seil=(...q)=>{if(RAND)return;c.lineCap=c.lineJoin='round';for(const[f,b]of[['#2b1a10',2.2],['#d9cdb0',.9]]){c.strokeStyle=f;c.lineWidth=b;c.beginPath();q.forEach((x,i)=>i?c.lineTo(...x):c.moveTo(...x));c.stroke()}};
+ if(w==0){mal('schwert',J.hand,h.s);arm(h.o,h.u,J.schulter,J.ellbogen,{})}
+ if(w==1){mal('speer',J.waffe,h.wa);vorn()}
+ if(w==2){mal('hellebarde',J.waffe,h.wa);hinten();vorn()}
+ if(w==3){const an=h.zug>.5,W=J.waffe,z=(x,y)=>plus(W,dreh([x,y],[0,0],h.wa)),nah=an?M.max(0,M.min(1,(lang(vek(J.hand,W))-15)/70)):0,b=1+nah*.75,vib=wer.u>Q.treff&&wer.u<Q.treff+.3?M.sin((wer.u-Q.treff)*110)*4*(1-(wer.u-Q.treff)/.3):0,o=z(-11.5*b,-52+nah*5),e=z(-11.5*b,52-nah*5);
+  seil(o,an?J.hand:z(-11.5*b+vib,0),e);c.save();c.translate(...W);c.rotate(h.wa*rad);c.scale(b,1-nah*.09);mal('bogen',[0,0],0);c.restore();
+  hinten();if(h.pf>.5)mal('pfeil',J.hand,ri(vek(J.hand,W)));vorn()}
+ if(w==4){const z=(x,y)=>plus(J.waffe,dreh([x,y],[0,0],h.wa)),n=41-29*h.zug;mal('armbrust',J.waffe,h.wa);seil(z(45,-30),z(n,-7.5),z(38,21));if(h.pf>.5)mal('bolzen',z(14,-8),h.wa);hinten();vorn()}
+ /* Geschoss fliegt aus eigener Kraft weiter */
+ if(Q.flug&&wer.u>Q.treff&&wer.u<Q.treff+wer.flug){const f=wer.u-Q.treff,X=w==3?153:180;mal(Q.flug,[X+f*FLUG,(w==3?98:91)+f*f*60],f*8)}
+ };RAND=1;alles();RAND=0;alles();
+ if(gel){c.strokeStyle='#2f4f7a';c.lineWidth=2.4;for(const[a,b]of[['huefte','kopf'],['schulter','ellbogen'],['ellbogen','hand'],['huefte',Q.beide?'schulter':'schild'],['huefte','schild'],['schild','ell2'],['ell2','hand2'],['hA','kA'],['kA','fA'],['hB','kB'],['kB','fB']]){c.beginPath();c.moveTo(...J[a]);c.lineTo(...J[b]);c.stroke()}for(const k in J){if(k=='waffe'||J[k].length!=2)continue;c.beginPath();c.arc(...J[k],3.6,0,7);c.fillStyle='#fff6df';c.fill();c.stroke()}}
+ c.restore();}
+/* Boden mit Gras, läuft beim Gehen mit */
+const GR=[];{let s=5;const r=()=>(s=s*16807%2147483647)/2147483647;for(let i=0;i<46;i++)GR.push([r(),r(),r(),r()])}
+let weg=0;
+function boden(y,z){const w=W/z+120;c.save();c.strokeStyle='#4d3a20';c.fillStyle='#6a4c2c';c.lineWidth=1.3*z;c.lineCap='round';
+ for(const[a,b,d,e]of GR){const x=(((a*w-weg)%w+w)%w-60)*z,yy=y+(b*58-26)*z;c.globalAlpha=.55;if(d<.45)for(let j=-1;j<3;j++){c.beginPath();c.moveTo(x+j*2*z,yy);c.quadraticCurveTo(x+j*2.4*z,yy-4*z,x+j*(4+e*2)*z,yy-(6+e*5)*z);c.stroke()}else{c.globalAlpha=.4;c.beginPath();c.ellipse(x,yy,(4+e*9)*z,1.5*z,0,0,7);c.fill()}}c.restore()}
+const FLUG=620,A={u:9,flug:1},E={u:9,flug:1};
+function wolke(x,y,n){for(let i=0;i<n;i++)staub.push({x:x+(M.random()-.5)*70,y,vx:(M.random()-.5)*50,vy:-10-M.random()*22,r:4+M.random()*7,l:1})}
+let ev=0;
+/* Alle Krieger zusammen, so klein wie später auf dem Schlachtfeld */
+function heerschau(){const n=ALLE.length,sp=W>700?7:5,ze=M.ceil(n/sp),z=M.min(W/(sp*150+40),(H-16)/(ze*215+30)),bx=M.min(W/sp,190*z);
+ c.fillStyle='rgba(106,76,44,.1)';for(let i=0;i<n;i++){const y=i/sp|0,x=i%sp,an=M.min(sp,n-y*sp);
+  figur(halt(stehen(T+i*1.7),ALLE[i].waffe),farbe,1,W/2+(x-(an-1)/2)*bx-8*z,H-12-(ze-1-y)*215*z-14*z,z,{u:9,flug:0},ALLE[i])}}
+function bild(dt){const t=T-t0,duell=modus=='duell',w=kleid.waffe,Q=WA[w];let h=R,h2=R;c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,W,H);
+ if(modus=='heer'){heerschau();return}
+ if(modus=='stehen')h=halt(stehen(T),w);
+ else if(modus=='gehen')h=halt(gehen(t),w);
+ else if(modus=='hieb'){const u=t%(Q.dauer+.5);h=u<Q.dauer?folge(Q.takt,u):halt(p({}),w);A.u=u;A.flug=1}
+ else if(modus=='fallen'){const u=t%3.6;h=halt(folge(FALL,u),w,u);if(u<.5)ev=0;if(u>.9&&!ev){ev=1;wolke(-150,0,16)}}
+ else{/* zwei Treffer hin und her, dann fällt der Gegner */
+  const fl=Q.fern?(2*Q.ab-(w==3?102:46))/FLUG:0,ein=Q.treff+fl,runde=M.max(Q.dauer,ein+.55)+.45,t1=.5,t2=t1+runde,t3=t2+runde,Z=t3+ein+3.6,u=t%Z;
+  h=halt(stehen(T),w);h2=halt(stehen(T+1.3),w);A.u=E.u=9;A.flug=E.flug=fl;
+  const an=(x,s)=>{if(u>s&&u<s+Q.dauer){x.u=u-s;return folge(Q.takt,x.u)}},au=s=>u>s+ein&&u<s+ein+.55?halt(folge(TREFF,u-s-ein),w):0;
+  h=an(A,t1)||au(t2)||an(A,t3)||h;h2=au(t1)||an(E,t2)||h2;
+  if(u>t3+ein){const f=u-t3-ein;h2=halt(folge(FALL,f),w,f);if(f>.93&&!ev){ev=1;wolke(Q.ab+105,0,16)}}else ev=0}
+ const kf=M.sin(M.min(1,-(duell?h2:h).fall/83)*M.PI/2),z=M.min((H-30)/(duell?292:modus=='hieb'?w==3||w==4?240:278:w==1?234:222),W/((duell?190+2*Q.ab:modus=='hieb'?[255,335,320,290,290][w]:255)+kf*(duell?145:55))),y=H-46*z*.8;
+ if(modus=='gehen')weg+=dt*TEMPO;boden(y,z);
+ const zeig=(wer,h,f,s,ox,K)=>figur(h,f,s,ox,y,z,wer,K);
+ const m=W/2+(duell?-104:128)*kf*z-(modus=='hieb'&&w?[0,34,28,22,22][w]*z:0),ab=duell?Q.ab:0;
+ if(duell){zeig(E,h2,farbe=='blau'?'rot':'blau',-1,m+ab*z,feind)}
+ zeig(A,h,farbe,1,m-ab*z,kleid);
+ for(const q of staub){q.l-=dt*1.3;q.x+=q.vx*dt;q.y+=q.vy*dt;c.globalAlpha=M.max(0,q.l)*.5;c.fillStyle='#a58a5a';c.beginPath();c.arc(m+q.x*z*(duell?.8:1),y+q.y*z,q.r*(1.6-q.l*.6)*z,0,7);c.fill()}c.globalAlpha=1;staub=staub.filter(q=>q.l>0)}
+function mass(){dpr=M.min(3,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;c.imageSmoothingQuality='high'}
+let alt=0,ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function lauf(n){const dt=M.min(.05,(n-alt)/1000)*(langsam?.25:1);alt=n;T+=dt;bild(dt);requestAnimationFrame(lauf)}
+function setz(m){modus=m;t0=T;ev=0;staub=[];A.u=E.u=9;malK()}
+const MO={heer:'Heerschau',stehen:'Stehen',gehen:'Gehen',hieb:'Angreifen',fallen:'Fallen',duell:'Zweikampf'},FA={rot:['Rot','#8a3527'],gruen:['Grün','#55643c'],blau:['Blau','#3f5874'],ocker:['Ocker','#87601f']};
+$('m').innerHTML=Object.entries(MO).map(([k,v])=>`<button data-m="${k}">${v}</button>`).join('');
+$('f').innerHTML=Object.entries(FA).map(([k,v])=>`<button data-f="${k}" style="--c:${v[1]}">${v[0]}</button>`).join('');
+$('w').innerHTML=WA.map((v,i)=>`<button data-w="${i}">${v.n}</button>`).join('');
+$('x').innerHTML=SONDER.map((v,i)=>`<button data-x="${i}">${v.n}</button>`).join('');
+$('k').innerHTML=TK.map(k=>`<button data-k="${k}"><small>${WAHL[k][0]}</small><span></span></button>`).join('');
+const nimm=(K,F)=>{const w=kleid.waffe;kleid={...K};feind={...F,waffe:kleid.waffe};if(modus=='heer'||w!=kleid.waffe)setz(modus=='heer'?'stehen':modus);malK()};
+const stufe=i=>nimm(TRUPPE[klasse][i],TRUPPE[klasse][i?i-1:1]);
+$('w').onclick=e=>{const i=e.target.dataset.w;if(i===undefined)return;const st=M.max(0,TRUPPE.flat().findIndex(t=>t.n==kleid.n))%3;klasse=+i;if(modus=='stehen'||modus=='gehen'||modus=='heer')modus='hieb',t0=T;stufe(st)};
+$('s').onclick=e=>{const i=e.target.dataset.s;if(i!==undefined)stufe(+i)};
+$('x').onclick=e=>{const i=e.target.dataset.x;if(i!==undefined)nimm(SONDER[i],SONDER[(+i+1)%4])};
+$('wu').onclick=()=>nimm({...zufall(),waffe:kleid.waffe},zufall());
+$('k').onclick=e=>{const b=e.target.closest('button');if(b){const k=b.dataset.k;kleid[k]=(kleid[k]+1)%WAHL[k][1].length;if(modus=='heer')setz('stehen');malK()}};
+function malK(){klasse=kleid.waffe;const an=(q,f)=>document.querySelectorAll(q).forEach((b,i)=>b.setAttribute('aria-pressed',modus!='heer'&&f(i))),gl=t=>t.waffe==kleid.waffe&&TK.every(k=>t[k]==kleid[k]||k=='schild'&&WA[kleid.waffe].beide);
+ $('s').innerHTML=TRUPPE[klasse].map((v,i)=>`<button data-s="${i}">${v.n}</button>`).join('');
+ an('[data-w]',i=>i==klasse);an('[data-s]',i=>gl(TRUPPE[klasse][i]));an('[data-x]',i=>gl(SONDER[i]));
+ document.querySelectorAll('[data-k]').forEach(b=>{const k=b.dataset.k,zu=k=='schild'&&!!WA[kleid.waffe].beide;b.disabled=zu;b.lastChild.textContent=zu?'Beide Hände belegt':WAHL[k][1][kleid[k]]});
+ document.querySelectorAll('[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m==modus));document.querySelectorAll('[data-f]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.f==farbe))}
+$('m').onclick=e=>e.target.dataset.m&&setz(e.target.dataset.m);$('f').onclick=e=>{if(e.target.dataset.f){farbe=e.target.dataset.f;malK()}};
+$('slow').onclick=e=>e.target.setAttribute('aria-pressed',langsam=!langsam);$('jo').onclick=e=>e.target.setAttribute('aria-pressed',gel=!gel);
+window.__alle=ALLE;window.__k=(k,g)=>{kleid={...kleid,...k};feind.waffe=kleid.waffe;if(g)feind={...feind,...g}};window.__arm=()=>WA.map((Q,w)=>{let a=0,b=9;if(w)for(let t=0;t<Q.dauer;t+=.01){const J=skelett(folge(Q.takt,t),w),p=(x,y,l)=>{const q=lang(vek(J[x],J[y]))/l;a=M.max(a,q);b=M.min(b,q)};p('schulter','ellbogen',27.7);p('ellbogen','hand',31);if(Q.beide){p('schild','ell2',25);p('ell2','hand2',27.9)}}return[Q.n,+a.toFixed(2),+b.toFixed(2)]});window.__gang=()=>{let r=0,b=0,k=9,hue=0;const n=400,d=.0005,pt=(x,c0)=>{const J=skelett(gehen(x*TAKT));return plus(J.fA,dreh(c0,[0,0],J.wA[2]))};for(let i=0;i<n;i++){const f=i/n;if(f<STAND-.002){const w=fuss(f).w,c0=w>0?BALL:FERSE,a=pt(f,c0),e=pt(f+d,c0);r=M.max(r,M.abs((e[0]-a[0])/(d*TAKT)+TEMPO));b=M.max(b,M.abs(a[1]-ST.A-c0[1]))}const h=gehen(f*TAKT),J=skelett(h);k=M.min(k,(J.wA[1]+ri(V2))-(J.wA[0]+ri(V1)));hue=M.max(hue,J.hA[1]-HU.A[1])}return{rutschen:r,hoehe:b,knieMin:k,huefteTiefer:hue}};
+window.__z=(m,t,g)=>{alt=1e15;setz(m);gel=!!g;const n=M.ceil(t/.0166);for(let i=0;i<n;i++){T+=t/n;bild(t/n)}};
+new ResizeObserver(mass).observe(cv);malK();
+Promise.all(Object.entries(D.img).map(([k,v])=>{const i=IM[k]=new Image();i.src=v;return i.decode()})).then(()=>{
+ /* hinteres Bein etwas dunkler */
+ for(const n of Object.keys(D.img).filter(n=>/^(schenkel|schaft|fuss|ober|unter)/.test(n))){const i=IM[n],o=document.createElement('canvas');o.width=i.width;o.height=i.height;const x=o.getContext('2d');x.drawImage(i,0,0);x.globalCompositeOperation='source-atop';x.fillStyle='rgba(28,14,8,.24)';x.fillRect(0,0,o.width,o.height);IM[n+'_fern']=o}
+ mass();window.__ok=1;setz('heer');requestAnimationFrame(n=>{alt=n;lauf(n)})});
+}</script></body></html>
