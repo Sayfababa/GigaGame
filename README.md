@@ -1,0 +1,17 @@
+# Falkenau: Bilder
+
+- `bilder/truppen/neutral`: 15 Truppen ohne Wappen, je drei Rüstungsstufen
+- `bilder/truppen/umfaerbbar`: dieselben Bilder mit Platzhaltern. `F1` = Hauptfarbe, `F2` = zweite Schildfarbe
+- `bilder/stil`: Vorlagen und Stilprobe
+- `bilder/uebersicht`: alles auf einen Blick
+- `werkzeug/nachzeichnen.py`: erzeugt die umfärbbaren Bilder aus der Vorlage
+
+## Stil: kolorierter Holzschnitt
+
+Kräftige, leicht unregelmäßige dunkelbraune Tuschekontur, innen feinere Linien. Gedeckte Erdfarben: Ziegelrot, Ocker, Lederbraun, Eisengrau. Zwei bis drei harte Schattenstufen, Licht von links oben, kurze Schraffuren, leicht fleckige Farbe wie auf altem Pergament. Stämmige Proportionen, klare Silhouette, wenige typische Details. Keine weichen Verläufe, kein Hochglanz, keine Fotos, keine Pixelgrafik.
+
+## Noch offen
+
+- Farbige Armbinde oder Schärpe für `schwert1`, `bogen3`, `speer3`, `armbrust1`, `armbrust3` (noch ohne Herrscherfarbe)
+- Reiter auf den Pferden
+- Kleine helle Lücken nacharbeiten, Bilder fürs iPhone verkleinern
