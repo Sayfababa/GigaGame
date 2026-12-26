@@ -17,8 +17,8 @@
 Saubere Flächen, dicke dunkle Außenlinie, dünne Innenlinien, gedeckte echte Metall-, Leder- und Stofffarben. Er ersetzt den Holzschnitt.
 
 - `bilder/puppen/flach`: alle Teile (`_rand` = Außenlinie, `F1` = Herrscherfarbe), Gelenke in `b.json`
-- `bilder/uebersicht/heerschau.png`: alle 19 Krieger
-- `werkzeug/flacher_stil`: `neu_teile.py` zeichnet die Teile, `neu_back.js` baut die Seite
+- `bilder/uebersicht/heer_fuss.png`, `heer_ritt.png`: alle Krieger zu Fuß und zu Pferd
+- `werkzeug/flacher_stil`: `pferd_teile.py` zeichnet alle Teile samt Pferd, `pferd_seite.py` und `pferd_back.js` bauen die Seite
 
 ## Früherer Stil: kolorierter Holzschnitt
 
