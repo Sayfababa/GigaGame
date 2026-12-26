@@ -6,7 +6,7 @@
 - `bilder/uebersicht`: alles auf einen Blick
 - `werkzeug/nachzeichnen.py`: erzeugt die umfärbbaren Bilder aus der Vorlage
 - `proben/schwertkaempfer.html`: Schwertkämpfer Stufe 1 als Gliederpuppe, im Browser öffnen
-- `bilder/puppen/schwert1`: seine elf Einzelteile, `F1` in der Schärpe = Herrscherfarbe
+- `bilder/puppen/schwert1`: seine Einzelteile (beide Beine nutzen dieselben Bilder), `F1` in der Schärpe = Herrscherfarbe
 - `werkzeug/puppe`: zerlegt die Vorlage und baut die Bewegungsseite
 
 ## Stil: kolorierter Holzschnitt
