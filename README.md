@@ -1,4 +1,18 @@
-# Falkenau: Bilder
+# Falkenau
+
+Zuerst lesen: `FORTSCHRITT.md` (Stand und Entscheidungen), dann `UMFANG.md` (alle Mechaniken).
+
+## Neues Spiel
+
+- `proben/stilblatt.html`: Stilblatt zum Antippen, im Browser öffnen
+- `spiel/stil`: Zeichenkasten, Gebäude, Waren, Zierrat und zusammengesetzte Figuren
+- `spiel/schrift`: Schrift Alegreya samt Lizenz
+- `spiel/pruefung/fenster.js`: prüft alle Fenster in allen iPhone-Größen
+- `werkzeug/stilblatt`: `figuren.js` setzt die Figuren zusammen, `bau.js` baut die Seite
+
+Neu bauen: `node werkzeug/stilblatt/figuren.js && node werkzeug/stilblatt/bau.js && node spiel/pruefung/fenster.js`
+
+## Bilder
 
 - `bilder/truppen/neutral`: 15 Truppen ohne Wappen, je drei Rüstungsstufen
 - `bilder/truppen/umfaerbbar`: dieselben Bilder mit Platzhaltern. `F1` = Hauptfarbe, `F2` = zweite Schildfarbe
