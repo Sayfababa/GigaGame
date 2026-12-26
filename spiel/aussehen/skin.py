@@ -7,7 +7,7 @@ def r(a,b,n=1):
 b64=lambda f:base64.b64encode(open(f,'rb').read()).decode()
 import re,os
 css=open('haut.css').read()+open('fenster.css').read()
-for k,f in(('@FK@','fk.woff2'),('@F4@','f4.woff2'),('@F7@','f7.woff2'),('@PG@','perg.webp')):css=css.replace(k,b64(f))
+for k,f in(('@FK@','fk.woff2'),('@FN@','fk4.woff2'),('@F4@','f4.woff2'),('@F7@','f7.woff2'),('@PG@','perg.webp')):css=css.replace(k,b64(f))
 W='data:image/webp;base64,';css=css.replace('@WI@',W+b64('wiese.webp')).replace('@RA@',W+b64('ranke.webp'))
 namen=sorted(set(re.findall(r'url\(@(w_\w+)@\)',css)))
 css=':root{'+''.join(f"--{n}:url(data:image/webp;base64,{b64(n+'.webp')});" for n in namen)+'}'+re.sub(r'url\(@(w_\w+)@\)',r'var(--\1)',css)
@@ -55,6 +55,7 @@ r("kn('Über die Symbole',auf(()=>`<h2>Symbole</h2><p>Die Symbole sind Platzhalt
 r("/* Platzhalter-Symbole: game-icons.net, CC BY 3.0, eingefaerbt */","")
 s=re.sub(r'const IC=\{.*?\};','const IC={};',s,count=1);s=s.replace("mi(IC[i]?i:'eigen'","mi(BIL[i]?i:'eigen'")
 r('Heute hättet Ihr ${v.filter(x=>x.ja).length} von 4 nötigen Stimmen','Heute: ${v.filter(x=>x.ja).length} von 4 Stimmen')
+r("WI={","WI={Gesandter:'gesandter',")
 r("spk();lern()}","spk();if(B){FELD.los(B);if(!sch&&!satzNeu)$('t').style.display='none'}else if((s.frage||s.ende||!s.kampf)&&!document.querySelector('.dorf')){const q=document.createElement('div');q.id='hb';q.setAttribute('aria-hidden','true');$('i').append(q)}HOFB.los();$('jw').innerHTML=jahrband();rueck();lern()}")
 r("if(b&&!b.disabled)F[b.dataset.f]();","if(b&&!b.disabled){TON('tipp');$('t').style.display='none';F[b.dataset.f]()}")
 r("return mal(1)}const r=R.kampfende(","return mal(1)}const r=R.kampfende(")

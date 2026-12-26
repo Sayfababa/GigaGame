@@ -1,5 +1,5 @@
 /* ---------- Gemalte Fenster, Knoepfe und Leisten ---------- */
-body{font-family:AS,Georgia,serif;font-variant-numeric:lining-nums}
+body{font-family:AZ,Almendra,Georgia,serif;font-variant-numeric:lining-nums}
 #a,#o,#u,#y,#o,#y>h2:first-child{background-image:url(@w_perg@)!important;background-size:400px!important}
 button,.c,.seg,.seg button,.h,.bg,#t,#lk,select,input{border-radius:0!important}
 /* Nebenknopf und Eintrag: Pergament */
@@ -14,7 +14,7 @@ button,.c,.seg,.seg button,.h,.bg,#t,#lk,select,input{border-radius:0!important}
 #a .seg{border:0;background:none;gap:4px;overflow:visible}#a .seg button{border:1px solid transparent;border-image:url(@w_reiter@) 9 fill/4px stretch}
 #r button,#a #n button:not([aria-current=true]){border-image:none!important;border:1px solid transparent}
 /* Kopf und Fuss: gemalte Leiste statt Strich */
-#o{border:0;box-shadow:none;padding-bottom:7px}#o:after{content:'';position:absolute;left:0;right:0;bottom:-9px;height:24px;background:url(@w_ranke@) center/100% auto no-repeat;pointer-events:none;z-index:3}#i{padding-top:14px}
+#o{border:0;box-shadow:none;padding-bottom:0}#i{padding-top:12px}
 #u{border:0;box-shadow:0 -2px 0 #3e2110,0 -5px 0 #dca436,0 -6px 0 #3e2110;margin-top:6px}
 /* Fenster */
 #y{border:0;outline:0;border-radius:0;isolation:isolate;padding:16px 16px calc(14px + env(safe-area-inset-bottom));background:none!important;position:relative}#y:before{content:'';position:absolute;inset:0;z-index:-1;border:1px solid transparent;border-image:url(@w_tafel@) 15 fill/8px stretch}
@@ -41,7 +41,15 @@ button,.c,.seg,.seg button,.h,.bg,#t,#lk,select,input{border-radius:0!important}
 .titel{display:flex;align-items:center;justify-content:center;min-height:66px;padding:2px 62px 10px;border-image:url(@w_band@) 0 155 0 155 fill/0 62px;font-size:27px;text-align:center}
 body,button,b{font-variant-numeric:lining-nums tabular-nums!important}
 @media(max-height:700px){body{line-height:1.22}#i{padding-top:11px;padding-bottom:4px;gap:5px}}
-@media(max-height:640px){#i.blatt{padding:12px 13px 8px}.dorf{padding:8px!important}#i{padding-top:9px;padding-bottom:3px}#o{padding-bottom:3px}#o{border-bottom:3px solid #dca436;box-shadow:0 1px 0 #3e2110,0 -1px 0 #3e2110 inset}#o:after{display:none}.dorf{padding:9px}#y>h2:first-child{min-height:54px}}
+@media(max-height:640px){#i.blatt{padding:12px 13px 8px}.dorf{padding:8px!important}#i{padding-top:9px;padding-bottom:3px}#o{padding-bottom:3px}#o{border-bottom:3px solid #dca436;box-shadow:0 1px 0 #3e2110,0 -1px 0 #3e2110 inset}.dorf{padding:9px}#y>h2:first-child{min-height:54px}}
 #i.erg~#t{top:auto;bottom:calc(92px + env(safe-area-inset-bottom))}.hu{margin-top:7px}
 #y:before,#t,#lk{background:url(@w_perg@) 0 0/400px!important}#y:before{border-image:url(@w_tafel@) 15/8px stretch}#t,#lk{border-image:url(@w_tafel@) 15/7px stretch!important}
-#r small{gap:5px}#n button{gap:0}#jb u .ic{margin:-3px 0}.bi{overflow:hidden!important}.hu .bi{margin-right:-2px!important}#wz .ic{width:36px;height:36px}
+#r small{gap:5px}#n button{gap:0}.bi{overflow:hidden!important}.hu .bi{margin-right:-2px!important}#wz .ic{width:36px;height:36px}
+/* Jahresband: eine gemalte Leiste als Kante unter den Vorraeten */
+@media(min-height:641px){#jw{margin:3px -8px 0}#jb{position:relative;z-index:3;height:23px;gap:0;padding:0;box-sizing:border-box;background:#3e2110;border:0;box-shadow:0 2px 4px #2a140955}
+#jb:before,#jb:after{content:'';position:absolute;left:0;right:0;height:3px;background:linear-gradient(#f0c65a,#c98d28);pointer-events:none}#jb:before{top:1px}#jb:after{bottom:1px}
+#jb i,#jb .vor,#jb .jetzt{height:13px;opacity:1;border-radius:0;box-shadow:none;margin-left:1px;background-image:url(@w_perg@);background-size:200px;background-blend-mode:multiply}
+#jb i:not(.vor):not(.jetzt){background-color:#e9d7ae}#jb .vor.q0,#jb .jetzt.q0{background-color:#7d9a45}#jb .vor.q1,#jb .jetzt.q1{background-color:#e0ab3c}#jb .vor.q2,#jb .jetzt.q2{background-color:#c8652f}#jb .vor.q3,#jb .jetzt.q3{background-color:#86a9c0}
+#jb .jetzt{position:relative}#jb .jetzt:after{content:'';position:absolute;left:50%;top:50%;width:9px;height:9px;margin:-6px 0 0 -6px;transform:rotate(45deg);background:#a5321f;border:1.5px solid #3e2110;box-shadow:0 0 0 1.5px #f3d27a}
+#jb u{width:29px;height:29px;margin:0 -1px;z-index:2;display:grid;place-items:center;border-radius:50%;background:#f3e2b6 url(@w_perg@);box-shadow:0 0 0 1.5px #3e2110,0 0 0 4px #dca436,0 0 0 5px #3e2110;transform:scale(.86)}#jb u .ic{width:23px;height:23px;margin:0}}
+.k,#r small{color:#4f3418;font-size:16px}#r button{font-size:18px}body{font-size:17.5px}@media(max-height:700px){body{font-size:16.5px;line-height:1.17}.k,#r small{font-size:15px}#r button{font-size:17px}#i{gap:4px;padding-top:9px}.hf .c,.hf button{padding-top:4px!important;padding-bottom:4px!important}#kk0 .k{line-height:1.1}}@media(max-height:640px){body{font-size:16px;line-height:1.14}#i{padding-top:5px}}
