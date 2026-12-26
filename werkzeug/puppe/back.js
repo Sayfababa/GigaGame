@@ -1,0 +1,7 @@
+// Teile als kleine Bilder backen, Schärpe je Farbe
+const {chromium}=require('playwright');const fs=require('fs');const B=JSON.parse(fs.readFileSync('teile.json'));const F={rot:'#a8392a',gruen:'#50683a',blau:'#3d5a80',ocker:'#c8923c'};
+(async()=>{const b=await chromium.launch(),p=await b.newPage();const O={};const Z=3.4;
+const bake=async(svg,w,h)=>p.evaluate(async([s,w,h])=>{const i=new Image();i.src='data:image/svg+xml;base64,'+s;await i.decode();const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(i,0,0,w,h);return c.toDataURL('image/webp',.92)},[Buffer.from(svg).toString('base64'),Math.round(w),Math.round(h)]);
+for(const n in B){const s=fs.readFileSync(`svg/${n}.svg`,'utf8');if(n=='schaerpe')for(const f in F)O[n+'_'+f]=await bake(s.replaceAll('"F1"',`"${F[f]}"`),B[n][2]*Z,B[n][3]*Z);else O[n]=await bake(s,B[n][2]*Z,B[n][3]*Z)}
+fs.writeFileSync('bilder.json',JSON.stringify({box:B,img:O}));console.log(Object.values(O).join('').length/1024|0,'KB');
+await p.setViewportSize({width:1500,height:900});await p.setContent('<body style="margin:0;background:#9db0a0;display:flex;flex-wrap:wrap;gap:14px;align-items:end">'+Object.keys(O).filter(k=>!/_(gruen|blau|ocker)/.test(k)).map(k=>`<div>${k}<br><img src="${O[k]}"></div>`).join(''));await p.waitForTimeout(300);await p.screenshot({path:'teile.png'});await b.close()})()
