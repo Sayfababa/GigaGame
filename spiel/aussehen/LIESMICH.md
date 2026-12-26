@@ -3,6 +3,7 @@
 - `skin.py` baut aus `ui_basis.html`, `haut.css`, `feld.js` und `klang.js` die fertige `ui.html`. Danach `bau.py` ausführen. Alle Dateien müssen dafür in einem Ordner liegen.
 - `feld.js`: bewegtes Schlachtfeld, Kartenreihen, Rückmeldungen
 - `fenster.css`, `w_*.webp`: gemalte Fenster, Knöpfe und Leisten, geschnitten mit `fenster_schneiden.py`
+- `s_*.webp`: gemalte Symbole, geschnitten mit `symbole_schneiden.py`
 - `klang.js`: alle Klänge, im Gerät erzeugt
 - `bilder.js`: Ausschnitte und Gesichter aus den 16 gemalten Karten
 - `c_*.webp`: die Karten, `k_*.webp`: die vier Krieger freigestellt, in Teile zerlegt und je Fürst eingefärbt, `teile.json`: Lage der Teile und Gelenke

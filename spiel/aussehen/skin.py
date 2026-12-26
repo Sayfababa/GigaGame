@@ -14,7 +14,7 @@ css=':root{'+''.join(f"--{n}:url(data:image/webp;base64,{b64(n+'.webp')});" for 
 r('</style></head>',css+'</style></head>')
 r('<div id="o"><div id="r"></div></div>','<div id="o"><div id="r"></div><div id="jw"></div></div>');r('<div id="l"></div>','<div id="fx"></div><div id="l"></div>')
 # Symbole etwas groesser, weil sie jetzt in Kacheln sitzen
-r("const ic=(n,g=22,st='')=>{const x=IC[n];","const ic=(n,g=22,st='')=>{const x=IC[n];if(PIC[n]&&g>=22)return pic(n,PIC[n],g*(innerHeight>640?1.4:1.2));if(g>=20&&g<44&&innerHeight>640)g+=2;")
+r("const ic=(n,g=22,st='')=>{const x=IC[n];","const ic=(n,g=22,st='')=>{const x=IC[n];if(BIL[n])return bil(BIL[n],Math.round(g*(innerHeight<=640?1:g<40?1.3:1.1)),st);if(KLEINB[n]&&g<22)return bil(KLEINB[n],g+3,st);if(PIC[n]&&g>=22)return pic(n,PIC[n],g*(innerHeight>640?1.4:1.2));if(g>=20&&g<44&&innerHeight>640)g+=2;")
 # Schlacht
 a=s.index("function kaS(){");b=s.index("const zieh=",a);c=s.index("function endeS(",b)
 alt=s[a:b];q=alt.index('<div class="q d">${kn(`Reserve');unten=alt[q:].replace('<div class="q d">${kn(`Reserve','<div class="q d bz">${kn(`Reserve',1).replace("seit(0,3).replace(/<br>/g,', ')","seit3")
@@ -55,7 +55,7 @@ import json
 k=open('feld.js').read()
 for x,y in(('/*TEILE*/',open('teile.json').read()),('/*BEIMASSE*/',open('beiwerk.json').read()),('/*KRIEGER*/',json.dumps({f:W+b64(f'k_{f}.webp') for f in('falke','eber','mari','kauf','schar','raeuber')})),('/*WIESE*/',json.dumps([W+b64('wiese.webp'),W+b64('beiwerk.webp')]))):assert x in k;k=k.replace(x,y)
 KN='bogen speer schwert reiter haus markt kirche kaserne holzf feld schmiede bruch grube speicher schenke spital'.split()
-r('<div id="a"','<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>'+''.join(f'<image id="pi-{n}" width="242" height="370" href="{W+b64(f"c_{n}.webp")}"/>' for n in KN)+'</defs></svg><div id="a"')
+r('<div id="a"','<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>'+''.join(f'<image id="pi-{n}" width="242" height="370" href="{W+b64(f"c_{n}.webp")}"/>' for n in KN)+''.join(f'<image id="si-{f[2:-5]}" width="128" height="128" href="{W+b64(f)}"/>' for f in sorted(os.listdir('.')) if f.startswith('s_') and f.endswith('.webp'))+'</defs></svg><div id="a"')
 r("const ic=(n,g=22",open('bilder.js').read()+"const ic=(n,g=22")
 r('gap:3px;width:26px">${ic(best(p),24)}','gap:3px;width:36px">${gesicht(p,34)}')
 # Dorf, Fenster, Gesichter
