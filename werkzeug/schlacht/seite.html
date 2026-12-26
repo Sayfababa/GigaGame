@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8"><title>Testschlacht</title>
+<meta name="claude:search" content="Mittelalterliche Testschlacht zum Spielen: zwei Heere mit Speeren, Schwertern, Hellebarden, Schützen und Reitern kämpfen in Echtzeit. Sieben Taktiken nach echten Schlachten wie Hastings, Falkirk, Tagliacozzo und Crécy, dazu eigene Taktiken entwerfen und speichern. Vier Zoomstufen vom ganzen Feld bis ganz nah.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@400;600&display=swap">
+<style>
+:root{color-scheme:light;--holz:#4a2f1c;--perg:#e2cf9f;--tinte:#2b1a10;--hell:#fff6df}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--holz);color:var(--perg);font:17px/1.4 "Alegreya",Georgia,serif;display:flex;flex-direction:column;height:100dvh;overflow:hidden;-webkit-user-select:none;user-select:none}
+#feld{position:relative;flex:1 1 0;min-height:200px;background:#a89a68}
+#b{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#satz{position:absolute;left:10px;right:10px;top:10px;margin:auto;width:fit-content;max-width:calc(100% - 20px);background:rgba(43,26,16,.88);color:var(--hell);padding:5px 12px;border-radius:7px 9px 6px 10px;text-align:center;font-size:17px;line-height:1.25;transition:opacity .3s;pointer-events:none}
+#satz:empty{opacity:0}
+nav{flex:0 0 auto;padding:10px 12px max(12px,env(safe-area-inset-bottom));display:grid;gap:8px;justify-items:center;align-content:start;overflow-y:auto;overscroll-behavior:contain;max-height:62dvh}
+body[data-m=plan] nav,body[data-m=eigen] nav{height:62dvh}
+nav>*{width:100%;max-width:600px}
+.r{display:grid;gap:6px}.r2{grid-template-columns:repeat(2,1fr)}.r3{grid-template-columns:repeat(3,1fr)}.r4{grid-template-columns:repeat(4,1fr)}.r5{grid-template-columns:repeat(5,1fr)}
+h1,h2{font-weight:600;line-height:1.1;margin:6px 0 0;text-wrap:balance}h1{font-size:24px}h2{font-size:19px}
+p{margin:0;text-wrap:pretty}
+button,input,select{font:600 16px/1.1 "Alegreya",Georgia,serif;color:var(--tinte);background:var(--perg);border:2px solid var(--tinte);border-radius:7px 9px 6px 10px;min-height:44px;padding:5px 4px;width:100%}
+button{cursor:pointer;touch-action:manipulation}
+input,select{padding:5px 10px;-webkit-user-select:text;user-select:text}
+button[aria-pressed=true]{background:#2f4f7a;color:var(--hell)}
+button:active{transform:translateY(2px)}button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--hell);outline-offset:2px}
+.gross{background:#8a3527;color:var(--hell);min-height:52px;font-size:20px}
+.klein{font-size:15px;padding:4px 1px}
+#gitter{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+#gitter button{background:#a89a68;border-radius:4px;border-color:#6d6138;font-size:15px;min-height:44px}
+#gitter .wald{background:#77804f}
+#gitter .da{background:var(--perg);border-color:var(--tinte)}
+#gitter button[aria-pressed=true]{background:#2f4f7a;color:var(--hell)}
+.achse{display:flex;justify-content:space-between;font-size:15px}
+dl{display:grid;grid-template-columns:1fr auto auto;gap:2px 18px;margin:0;font-variant-numeric:tabular-nums}dd,dt{margin:0}dd{text-align:right}
+ul{margin:0;padding-left:20px}
+label{display:grid;gap:3px}
+[hidden]{display:none!important}
+@media(min-width:900px){body{flex-direction:row}nav{width:420px;height:100%!important;max-height:none;padding:18px}#feld{height:100%}}
+</style></head><body data-m="plan">
+<div id="feld"><canvas id="b" role="img" aria-label="Schlachtfeld mit zwei Heeren"></canvas><div id="satz" role="status"></div></div>
+<nav id="plan"><h1>Testschlacht</h1>
+<button class="gross" id="los">Schlacht beginnen</button>
+<h2>Deine Taktik</h2><div class="r r2" id="tk"></div><button id="neu">Eigene Taktik erfinden</button>
+<div id="info"><h2 id="in"></h2><p id="iw"></p><p id="it"></p><p id="ii"></p></div><button id="aend"></button>
+<h2>Taktik des Feindes</h2><select id="fk" aria-label="Taktik des Feindes"></select>
+<h2>Größe der Heere</h2><div class="r r2" id="gr"></div></nav>
+<nav id="eigen" hidden><label>Name deiner Taktik<input id="nm" maxlength="24" autocomplete="off"></label>
+<p>Tipp einen Trupp an und dann das Feld, auf dem er stehen soll.</p>
+<div class="achse"><span>hinten</span><span>vorn, zum Feind</span></div><div id="gitter"></div><p>In den grünen Feldern ist Wald. Dort sieht der Feind deinen Trupp nicht.</p>
+<h2 id="wer"></h2><div>Aufstellung</div><div class="r r4" id="e2"></div><div>Befehl</div><div class="r r3" id="e3"></div><div>Wann?</div><div class="r r2" id="e4"></div>
+<button class="gross" id="sp">Speichern</button><div class="r r2"><button id="ab">Abbrechen</button><button id="lo">Löschen</button></div></nav>
+<nav id="kampf" hidden><div class="r r4" id="zo"></div><div class="r r4" id="tr"></div><div class="r r5" id="be" style="grid-template-columns:repeat(3,.9fr) 1.08fr 1.14fr"></div><button class="gross" id="ze"></button><div class="r r3"><button id="pa" aria-pressed="false">Pause</button><button id="te">Tempo 1×</button><button id="ra">Abbrechen</button></div></nav>
+<nav id="aus" hidden><h1 id="ah"></h1><ul id="ag"></ul><dl id="az"></dl><button class="gross" id="no">Nochmal kämpfen</button><button id="zu">Taktik ändern</button></nav>
+<script id="daten" type="application/json">/*DATEN*/</script>
+<script>{
+const D=JSON.parse(document.getElementById('daten').textContent),IM={},$=i=>document.getElementById(i),M=Math,rad=M.PI/180;
+const cv=$('b'),haupt=cv.getContext('2d');let c=haupt,IMG=IM;
+/*MOTOR*/
+/*KAMPF*/
+/* ---------- Bilder der Krieger ---------- */
+const ANZ=(...a)=>tr('',...a),KL={speer:[ANZ(3,4,3,1,2,0,1,1),ANZ(1,1,0,2,0,0,0,1)],schwert:[ANZ(4,5,3,3,2,0,0,0),ANZ(0,0,0,0,0,0,1,0)],helle:[ANZ(6,6,3,3,4,0,0,2),ANZ(3,0,0,1,4,0,1,2)],bogen:[ANZ(6,3,1,1,4,0,0,3),ANZ(2,1,1,0,4,0,0,3)],armbrust:[ANZ(3,5,3,1,4,0,0,4),ANZ(0,3,0,0,4,0,0,4)],reiter:[[ANZ(9,10,5,5,3,1,0,5,3,2),ANZ(8,6,4,4,3,0,0,5,2,1)],[ANZ(3,3,2,1,0,0,0,5,1,0),ANZ(8,6,4,4,3,0,0,5,2,1)]]};
+const anzug=m=>{const L=KL[m.art];if(m.art=='reiter')return L[m.T.i-4][m.j%2];return L[(m.art=='bogen'||m.art=='armbrust'?m.j>>1:m.j)%2]};
+let id=0;for(const L of Object.values(KL))for(const k of L.flat())k.id=id++;
+const TOT0={};/* Haltung aus Bewegung und Zeitpunkt */
+const RUH={u:9,flug:0},BILDER={steh:6,geh:12,trab:10,schritt:12,hieb:11,treff:12,fall:12};
+function haltung(K,a,v){const w=K.waffe,Q=WA[w],wer={u:a=='hieb'?v:9,flug:0};let h,k=K,luft=0;
+ if(a=='fall'){const u=M.min(v,1.25);h=K.pferd?abwurf(u,w):halt(folge(FALL,u),w,u);if(K.pferd)k={...K,pferd:0},luft=h.luft}
+ else if(K.pferd){const art=a=='trab'?'galopp':a=='schritt'?'schritt':'steh',P=pferdHaltung(art,art=='steh'?v*2.99:v*PF[art].takt),b=a=='hieb'?(v<Q.dauer?folge(rtakt(w),v):p({})):a=='treff'?rruhe(folge(TREFF,v),w):K.leer?p({}):rruhe(stehen(a=='steh'?v*2.99:0),w);h=reit(b,P)}
+ else h=a=='steh'?halt(stehen(v*2.99),w):a=='geh'?halt(gehen(v*TAKT),w):a=='hieb'?folge(Q.takt,v):halt(folge(TREFF,v),w);
+ return[h,wer,k,luft]}
+/* Vorrat fertiger Bilder für die Ansicht aus der Ferne */
+const SEITE=512;/* kleine Bögen: ein neues Bild kostet sonst eine Kopie des ganzen Bogens */let vorrat=new Map(),seiten=[],px=0,py=0,ph=0,voll=0;
+const neueSeite=(w=0,h=0)=>{const o=document.createElement('canvas');o.width=M.max(SEITE,w);o.height=M.max(SEITE,h);seiten.push(o.getContext('2d'));px=py=ph=0};
+const leeren=()=>{for(const s of seiten)s.canvas.width=s.canvas.height=0;seiten=[];vorrat=new Map();voll++};
+const BOX=/*BOX*/;/* gemessener Platzbedarf je Bewegung und Waffe */
+function aus_vorrat(K,f,a,n,lod){const key=(K.leer?'L':'')+K.id+f+a+n+'_'+lod;let e=vorrat.get(key);if(e)return e;
+ const B=BOX[(K.leer?'L':'')+a+K.waffe],w=M.ceil(B[2]*lod),h=M.ceil(B[3]*lod);
+ if(!seiten.length)neueSeite(w,h);if(px+w>SEITE&&px){px=0;py+=ph+1;ph=0}if(py+h>SEITE&&(py||px)||w>SEITE||h>SEITE){if(seiten.length>=110)leeren();neueSeite(w,h)}
+ const x=seiten[seiten.length-1];e=[x.canvas,px,py,w,h,B];px+=w+1;ph=M.max(ph,h);
+ const v=a=='steh'?n/6:a=='geh'||a=='schritt'?n/12:a=='trab'?n/10:n/BILDER[a],[g,wer,k,luft]=haltung(K,a,v),alt=c,ai=IMG;c=x;IMG=lod<.95?KLEIN:IM;c.save();c.beginPath();c.rect(e[1],e[2],w,h);c.clip();
+ figur(g,f,1,e[1]-B[0]*lod,e[2]-B[1]*lod-luft*lod,lod,wer,k);c.restore();c=alt;IMG=ai;vorrat.set(key,e);return e}
+let KLEIN={};
+/* ---------- Welt ---------- */
+let W=0,H=0,dpr=1,S=null,cam={x:BW/2,y:BH/2,z:.2},ziel=null,stufe=0,folgt=false,wahl=-1,modus='plan',pause=false,tempo=1,T=0,staub=[],lang_=0,messung=[];
+const passt=()=>M.min(W/(BW+110),(H-34)/(BH+270)),STUFEN=['Ganzes Feld','Trupps','Nah','Ganz nah'];
+const zStufe=i=>{const f=passt();return[f,M.max(f*1.9,.32),M.max(f*3.2,.6),M.min(1.5,M.max(f*4.5,H/330))][i]};
+let zs=7;const zr=()=>(zs=zs*16807%2147483647)/2147483647;
+const FLECK=[...Array(70)].map(()=>[zr()*3400-600,zr()*3000-500,120+zr()*260,30+zr()*60,zr()]),HALM=[...Array(420)].map(()=>[zr()*3400-600,zr()*3000-500,zr()]);
+const BAUM=[];for(const s of[0,1])for(const l of[0,4])for(let i=0;i<13;i++){const x=60+zr()*430,y=SPUR(l)+(zr()-.5)*330;BAUM.push({x:s?BW-x:x,y,g:.8+zr()*.5,a:i%3,s:s?-1:1})}
+const BB=[];function baeume(){for(let a=0;a<3;a++){const o=document.createElement('canvas');o.width=330;o.height=420;const x=o.getContext('2d');x.lineJoin='round';const F=[['#5f6b3a','#4a5530'],['#7b6a35','#604f29'],['#54603f','#414c32']][a],K=[[165,120,92],[95,175,66],[235,170,70],[165,205,88],[120,85,52],[215,95,56]];
+ x.fillStyle='rgba(60,44,22,.3)';x.beginPath();x.ellipse(170,398,95,15,0,0,7);x.fill();x.fillStyle='#5a3b24';x.strokeStyle='#2b1a10';x.lineWidth=7;x.beginPath();x.moveTo(148,398);x.quadraticCurveTo(158,320,150,230);x.lineTo(184,230);x.quadraticCurveTo(178,320,192,398);x.closePath();x.stroke();x.fill();
+ for(const[q,w]of[[1,0],[0,0]])for(const k of K){x.beginPath();x.arc(k[0],k[1],k[2]+(q?5:0),0,7);x.fillStyle=q?'#2b1a10':F[1];x.fill()}for(const k of K){x.beginPath();x.arc(k[0]-6,k[1]-12,k[2]-14,0,7);x.fillStyle=F[0];x.fill()}
+ x.strokeStyle='rgba(43,26,16,.45)';x.lineWidth=3;for(const[u,v]of[[120,120],[200,140],[90,190],[230,200],[160,75],[165,215]]){x.beginPath();x.arc(u,v,17,.3,2.4);x.stroke()}BB.push(o)}}
+const sx=x=>(x-cam.x)*cam.z+W/2,sy=y=>(y-cam.y)*cam.z+H/2+60*cam.z;
+function zeichne(dt){const Z=cam.z,R=Z*dpr;c.setTransform(dpr,0,0,dpr,0,0);c.fillStyle='#a89a68';c.fillRect(0,0,W,H);
+ for(const f of FLECK){c.fillStyle=f[4]<.5?'rgba(120,122,66,.22)':'rgba(140,104,62,.2)';c.beginPath();c.ellipse(sx(f[0]),sy(f[1]),f[2]*Z,f[3]*Z,0,0,7);c.fill()}
+ c.strokeStyle='#5d5a2c';c.lineWidth=M.max(.6,2*Z);c.lineCap='round';c.globalAlpha=.6;c.beginPath();for(const h of HALM){const x=sx(h[0]),y=sy(h[1]);if(x<-9||x>W+9||y<-9||y>H+9)continue;for(let j=-1;j<2;j++){c.moveTo(x+j*3*Z,y);c.lineTo(x+j*7*Z,y-(9+h[2]*8)*Z)}}c.stroke();c.globalAlpha=1;
+ /* gewählter Trupp */
+ for(const m of S.leute)if(modus!='aus'&&m.s>0&&m.hp>0&&!m.weg_&&(m.T.i==wahl)){c.strokeStyle='#ffe08a';c.lineWidth=M.max(1.5,4*Z);c.beginPath();c.ellipse(sx(m.x),sy(m.y)-3*Z,(m.A.pferd?100:52)*Z,(m.A.pferd?20:14)*Z,0,0,7);c.stroke()}
+ const L=[];for(const m of S.leute){if(m.weg_||m.s<0&&m.T.versteckt&&m.hp>0)continue;L.push([m.hp>0?m.y:m.y-40,0,m])}for(const q of S.pferde)L.push([q.y,1,q]);for(const b of BAUM)L.push([b.y,2,b]);L.sort((a,b)=>a[0]-b[0]);
+ const live=R>grenze,lod=R<.56?.42:.7;let nah=0;c.imageSmoothingQuality='high';
+ for(const[,art,m]of L){const x=sx(m.x),y=sy(m.y);if(x<-330*Z||x>W+330*Z||y<-20*Z||y>H+370*Z)continue;
+  if(art==2){const g=m.g*Z,i=BB[m.a];/* Bäume werden durchsichtig, wenn jemand dahinter steht */m.al=(m.al??1)+((S.leute.some(q=>q.hp>0&&!q.weg_&&!(q.s<0&&q.T.versteckt)&&M.abs(q.x-m.x)<150*m.g+60&&q.y<m.y&&q.y>m.y-390*m.g)?.38:1)-(m.al??1))*.15;c.globalAlpha=m.al;c.drawImage(i,x-165*g,y-398*g,330*g,420*g);c.globalAlpha=1;continue}
+  let K,a,v,sp,f;if(art==1){K=m.m.leerK||=({...anzug(m.m),leer:1});a='trab';v=m.weg/270;sp=m.s;f=m.m.s>0?'rot':'blau'}
+  else{K=anzug(m);f=m.s>0?'rot':'blau';sp=m.blick;a=m.akt;if(a=='geh'){if(m.A.pferd){a=m.v>150?'trab':'schritt';v=m.weg/(a=='trab'?270:62)}else v=m.weg/86.7}else if(a=='steh')v=(T+m.saat)/2.99;else v=m.u;if(m.hp<=0)a='fall',v=m.u}
+  const liegt=art==0&&m.hp<=0&&v>=1.25;if(live&&!liegt){nah++;const[h,wer,k,luft]=haltung(K,a,v);IMG=R<.95?KLEIN:IM;figur(h,f,sp,x,y-luft*Z,Z,wer,k);IMG=IM}
+  else{const n=a=='steh'?6:a=='trab'?10:12,i=a=='hieb'||a=='treff'||a=='fall'?M.min(v,a=='fall'?1.25:a=='treff'?.5:9)*BILDER[a]|0:((v%1)*n|0),e=aus_vorrat(K,f,a,i,liegt&&live?(R<1.2?1:1.6):lod),B=e[5];c.save();c.translate(x,y);c.scale(sp*Z,Z);c.drawImage(e[0],e[1],e[2],e[3],e[4],B[0],B[1],e[3]/(liegt&&live?(R<1.2?1:1.6):lod),e[4]/(liegt&&live?(R<1.2?1:1.6):lod));c.restore()}}
+ /* Pfeile im Flug und im Boden */
+ for(const q of S.pfeile){const f=M.min(1,q.t/q.T),d=M.hypot(q.x2-q.x,q.y2-q.y),hoch=80+d*.12,h=u=>[q.x+(q.x2-q.x)*u,q.y+(q.y2-q.y)*u-155*(1-u)-M.sin(u*M.PI)*hoch*(q.b?.45:1)],a=h(f),b=h(M.max(0,f-.03)),w=M.atan2(a[1]-b[1],a[0]-b[0]),l=q.da?38:62,x=sx(a[0]),y=sy(a[1]);c.globalAlpha=q.da?M.max(0,M.min(1,(q.T+9-q.t)/2)):1;for(const[k,g]of[['#2b1a10',M.max(1.6,6*Z)],['#d9cdb0',M.max(.7,2.6*Z)]]){c.strokeStyle=k;c.lineWidth=g;c.beginPath();c.moveTo(x,y);c.lineTo(x-M.cos(w)*l*Z,y-M.sin(w)*l*Z);c.stroke()}}c.globalAlpha=1;
+ for(const q of staub){q.l-=dt*1.4;q.x+=q.vx*dt;q.y-=14*dt;c.globalAlpha=M.max(0,q.l)*.45;c.fillStyle='#c9b487';c.beginPath();c.arc(sx(q.x),sy(q.y),q.r*(1.7-q.l*.7)*Z,0,7);c.fill()}c.globalAlpha=1;staub=staub.filter(q=>q.l>0);
+ if(modus!='aus'&&stufe<2)for(const t of S.trupps)fahne(t)}
+/* Fähnchen über jedem Trupp: wie viele leben noch, darunter die Moral */
+function fahne(t){if(t.phase=='flieht'||t.s<0&&t.versteckt)return;const L=t.leute.filter(m=>m.hp>0&&!m.weg_);if(!L.length)return;const x=sx(L.reduce((a,m)=>a+m.x,0)/L.length),y=M.max(20,sy(M.min(...L.map(m=>m.y)))-(L[0].A.pferd?300:285)*cam.z-12);t.fx=x;t.fy=y;const g=t.s>0&&t.i==wahl;
+ c.fillStyle=g?'#ffe08a':'#2b1a10';c.beginPath();c.roundRect(x-15,y-12,30,24,5);c.fill();c.fillStyle=t.s>0?'#8a3527':'#3f5874';c.beginPath();c.roundRect(x-13,y-10,26,20,4);c.fill();c.fillStyle='#fff6df';c.font='600 15px Alegreya,Georgia,serif';c.textAlign='center';c.textBaseline='middle';c.fillText(L.length,x,y-2);
+ c.fillStyle='rgba(43,26,16,.6)';c.fillRect(x-10,y+5,20,3);c.fillStyle=t.moral>50?'#c9d08a':t.moral>24?'#f0c060':'#ff9a70';c.fillRect(x-10,y+5,20*M.max(0,M.min(1,t.moral/100)),3)}
+/* ---------- Kamera ---------- */
+function mitte(){if(wahl>=0&&modus=='kampf'){const t=S.trupps[wahl];if(t.da!==0&&t.mx!==undefined)return[t.mx,t.my]}const L=S.leute.filter(m=>m.hp>0&&!m.weg_&&(m.akt=='hieb'&&!m.A.weit||m.akt=='treff')),A=L.length?L:S.leute.filter(m=>m.hp>0&&!m.weg_&&m.s>0);if(!A.length)return[BW/2,BH/2];const x=A.reduce((a,m)=>a+m.x,0)/A.length,y=A.reduce((a,m)=>a+m.y,0)/A.length;let b=A[0],d=1e9;for(const m of A){const q=M.hypot(m.x-x,m.y-y)-(m==merk?250:0);if(q<d)d=q,b=m}merk=b;return[b.x+b.blick*70,b.y]}
+let merk=null;
+function kamera(dt){const f=passt();if(ziel){const k=1-M.exp(-dt*6);cam.z*=(ziel/cam.z)**k;if(M.abs(ziel/cam.z-1)<.004){cam.z=ziel;ziel=null}}
+ if(folgt&&stufe>0){const[x,y]=mitte(),k=1-M.exp(-dt*(ziel?6:1.8)),yy=y-(stufe>1?95:60);cam.x+=(x-cam.x)*k;cam.y+=(yy-cam.y)*k}
+ if(stufe==0&&!ziel)cam.z=f;const rx=M.max(0,(BW+160)/2-W/2/cam.z),ry=M.max(0,(BH+400)/2-H/2/cam.z);cam.x=M.max(BW/2-rx,M.min(BW/2+rx,cam.x));const my=BH/2-50-(ry?0:17/cam.z);cam.y=M.max(my-ry,M.min(my+ry,cam.y))}
+function zoom(i){stufe=i;ziel=zStufe(i);folgt=i>0;druck('[data-z]',b=>+b.dataset.z==i)}
+const druck=(q,f)=>document.querySelectorAll(q).forEach(b=>b.setAttribute('aria-pressed',!!f(b)));
+const F=new Map();let gewischt=0,spreiz=0;
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);F.set(e.pointerId,[e.offsetX,e.offsetY]);if(F.size==1)gewischt=0;spreiz=0};
+cv.onpointermove=e=>{const a=F.get(e.pointerId);if(!a)return;const dx=e.offsetX-a[0],dy=e.offsetY-a[1];gewischt+=M.abs(dx)+M.abs(dy);F.set(e.pointerId,[e.offsetX,e.offsetY]);if(gewischt<9)return;folgt=false;cam.x-=dx/cam.z/F.size;cam.y-=dy/cam.z/F.size;if(F.size==2){const[p1,p2]=[...F.values()],d=M.hypot(p1[0]-p2[0],p1[1]-p2[1]);if(spreiz)zoomAuf(cam.z*d/spreiz,(p1[0]+p2[0])/2,(p1[1]+p2[1])/2);spreiz=d}};
+cv.onpointerup=cv.onpointercancel=e=>{const a=F.get(e.pointerId);F.delete(e.pointerId);spreiz=0;if(e.type=='pointerup'&&a&&gewischt<9&&modus=='kampf')tipp(...a)};
+cv.addEventListener('wheel',e=>{e.preventDefault();folgt=false;zoomAuf(cam.z*M.exp(-e.deltaY*.0015),e.offsetX,e.offsetY)},{passive:false});
+function zoomAuf(z,x,y){z=M.max(passt(),M.min(1.8,z));ziel=null;const wx=(x-W/2)/cam.z,wy=(y-H/2)/cam.z;cam.x+=wx-(x-W/2)/z;cam.y+=wy-(y-H/2)/z;cam.z=z;stufe=0;for(let i=1;i<4;i++)if(z>=(zStufe(i-1)*zStufe(i))**.5)stufe=i;if(stufe==0&&z>passt()*1.02)stufe=1;druck('[data-z]',b=>+b.dataset.z==stufe)}
+function tipp(x,y){let b=-1,d=46;for(const t of S.trupps){if(t.s<0||t.phase=='flieht')continue;if(stufe<2&&t.fx!==undefined&&t.da){const q=M.hypot(t.fx-x,t.fy-y);if(q<d)d=q,b=t.i}for(const m of t.leute)if(m.hp>0){const q=M.hypot(sx(m.x)-x,(sy(m.y-(m.A.pferd?120:95))-y)*.7)-30*cam.z*2;if(q<d)d=q,b=t.i}}nimm(b==wahl?-1:b)}
+/* ---------- Bedienung ---------- */
+let eigene=[],wahlT='wall',wahlF='zufall',gross=0,bearb=null,wer=0,speicher=null,planF=null;
+const alle=()=>[...TAKTIK,...eigene],finde=k=>alle().find(t=>t.id==k)||TAKTIK[0];
+const knopf=(attr,wert,text,kl)=>{const b=document.createElement('button');b.dataset[attr]=wert;b.textContent=text;if(kl)b.className=kl;return b};
+function zeig(m){modus=m;document.body.dataset.m=m;for(const n of['plan','eigen','kampf','aus'])$(n).hidden=n!=m;if(m!='aus')$(m).scrollTop=0}
+function malPlan(){const t=finde(wahlT);wahlT=t.id;$('tk').replaceChildren(...alle().map(x=>knopf('t',x.id,x.n)));druck('[data-t]',b=>b.dataset.t==wahlT);$('in').textContent=t.n;$('iw').textContent=t.wo||'Deine eigene Taktik';$('it').textContent=t.txt||'';$('ii').textContent=t.tipp||'';$('aend').textContent=t.txt?'Als Vorlage für eine eigene nehmen':'Diese Taktik ändern';
+ $('fk').replaceChildren(...[{id:'zufall',n:'Überraschung'},...alle()].map(x=>{const o=document.createElement('option');o.value=x.id;o.textContent=x.n;return o}));if(wahlF!='zufall'&&!alle().some(x=>x.id==wahlF))wahlF='zufall';$('fk').value=wahlF;
+ $('gr').replaceChildren(knopf('g',0,'21 gegen 21'),knopf('g',1,'42 gegen 42'));druck('[data-g]',b=>+b.dataset.g==gross);
+ if(modus=='plan')aufstellen(t.plan)}
+function aufstellen(plan){planF=wahlF=='zufall'?TAKTIK[M.random()*TAKTIK.length|0]:finde(wahlF);S=kampf(plan,planF.plan,gross);if(modus!='kampf'&&wahlF=='zufall')for(const m of S.leute)if(m.s<0)m.weg_=1;staub=[];if(modus!='kampf')zoom(0);$('satz').textContent=modus!='kampf'&&wahlF=='zufall'?'Du weißt nicht, was dich erwartet.':''}
+$('tk').onclick=e=>{if(e.target.dataset.t){wahlT=e.target.dataset.t;malPlan()}};$('fk').onchange=e=>{wahlF=e.target.value;malPlan()};$('gr').onclick=e=>{if(e.target.dataset.g){gross=+e.target.dataset.g;malPlan()}};
+/* Eigene Taktik */
+const kopie=t=>t.plan.map(q=>[...q]);
+function entwirf(t,neu){bearb={id:neu?'e'+Date.now().toString(36)+(M.random()*1e4|0):t.id,plan:kopie(t),neu};wer=0;$('nm').value=neu?'':t.n;$('nm').placeholder='Meine Taktik '+(eigene.length+1);$('lo').disabled=neu;zeig('eigen');malEigen()}
+function malEigen(){const P=bearb.plan;$('gitter').replaceChildren(...[...Array(20)].map((_,i)=>{const l=i/4|0,s=i%4,k=P.findIndex(q=>q[0]==l&&q[1]==s),b=knopf('c',i,k<0?'':TRUPPS[k][0],(WALD(l,s)?'wald ':'')+(k<0?'':'da'));b.setAttribute('aria-pressed',k==wer);if(k<0)b.setAttribute('aria-label','Reihe '+(l+1)+', Tiefe '+(s+1)+(WALD(l,s)?', Wald':''));return b}));
+ $('wer').textContent=TRUPPS[wer][0];for(const[n,O,k]of[['e2',FORM,2],['e3',BEFEHL,3],['e4',WANN,4]]){$(n).replaceChildren(...Object.entries(O).map(([a,b])=>knopf('e',a,b,k==2?'klein':'')));$(n).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.e==P[wer][k]))}aufstellen(P)}
+$('gitter').onclick=e=>{const i=e.target.dataset.c;if(i===undefined)return;const P=bearb.plan,l=i/4|0,s=i%4,k=P.findIndex(q=>q[0]==l&&q[1]==s);if(k>=0)wer=k;else{P[wer][0]=l;P[wer][1]=s}malEigen()};
+for(const[n,k]of[['e2',2],['e3',3],['e4',4]])$(n).onclick=e=>{if(e.target.dataset.e){bearb.plan[wer][k]=e.target.dataset.e;malEigen()}};
+$('neu').onclick=()=>entwirf(finde(wahlT),true);$('aend').onclick=()=>{const t=finde(wahlT);entwirf(t,!!t.txt)};$('ab').onclick=()=>{zeig('plan');malPlan()};
+const lokal=()=>{try{localStorage.setItem('taktiken',JSON.stringify(eigene))}catch{}};
+$('sp').onclick=async()=>{const n=$('nm').value.trim()||$('nm').placeholder,t={id:bearb.id,n,plan:bearb.plan},i=eigene.findIndex(x=>x.id==t.id);i<0?eigene.push(t):eigene[i]=t;wahlT=t.id;lokal();zeig('plan');malPlan();try{if(speicher)await speicher.doc('taktiken/'+t.id).set({n,plan:JSON.stringify(t.plan)})}catch{$('satz').textContent='Die Taktik ist nur auf diesem Gerät gespeichert.'}};
+$('lo').onclick=async()=>{if($('lo').dataset.s!='1'){$('lo').dataset.s='1';$('lo').textContent='Wirklich löschen?';setTimeout(()=>{$('lo').dataset.s='';$('lo').textContent='Löschen'},3000);return}$('lo').dataset.s='';$('lo').textContent='Löschen';const k=bearb.id;eigene=eigene.filter(x=>x.id!=k);lokal();zeig('plan');malPlan();try{if(speicher)await speicher.doc('taktiken/'+k).delete()}catch{$('satz').textContent='Löschen hat nicht geklappt.'}};
+const gueltig=P=>Array.isArray(P)&&P.length==6&&P.every(q=>Array.isArray(q)&&q[0]>=0&&q[0]<5&&q[1]>=0&&q[1]<4&&FORM[q[2]]&&BEFEHL[q[3]]&&WANN[q[4]]);
+const lies=(id,n,P)=>{try{const q=typeof P=='string'?JSON.parse(P):P;if(gueltig(q))return{id,n:String(n).slice(0,24),plan:q}}catch{}};
+try{eigene=(JSON.parse(localStorage.getItem('taktiken'))||[]).map(t=>lies(t.id,t.n,t.plan)).filter(Boolean)}catch{}
+(async()=>{try{const db=await window.claude?.use('db');if(!db)return;speicher=db;db.collection('taktiken').onSnapshot(s=>{if(s.metadata?.fromCache&&!s.docs.length)return;eigene=s.docs.map(d=>lies(d.id,d.data().n,d.data().plan)).filter(Boolean);lokal();if(modus=='plan')malPlan()},()=>{})}catch{}})();
+/* Kampf */
+$('zo').append(...STUFEN.map((n,i)=>knopf('z',i,n,'klein')));$('zo').onclick=e=>{if(e.target.dataset.z)zoom(+e.target.dataset.z)};
+const BE={halten:'Halten',vor:'Angriff',zurueck:'Zurück',oben:'Oben rum',unten:'Unten rum'};$('be').append(...Object.entries(BE).map(([k,n])=>knopf('b',k,n,'klein')));
+$('be').onclick=e=>{const b=e.target.dataset.b;if(!b||S.ende)return;for(const t of S.trupps)if(t.s>0&&(wahl<0||t.i==wahl)&&t.leute.some(m=>m.hp>0)&&!(wahl<0&&t.art=='bogen'&&b!='zurueck'))S.befiehl(t,b);satz(wahl<0?'Ganzes Heer: '+BE[b]:TRUPPS[wahl][0]+': '+BE[b],2);malKampf()};
+$('tr').append(Object.assign(knopf('w',-1,'Ganzes Heer','klein'),{style:'grid-column:span 2'}),...TRUPPS.map((t,i)=>knopf('w',i,t[0],'klein')));$('tr').onclick=e=>{if(e.target.dataset.w)nimm(+e.target.dataset.w)};
+function nimm(i){wahl=i;if(stufe>0)folgt=true;malKampf()}
+const LAGE={warten:'wartet',halten:'halten',vor:'vor',zurueck:'zurueck',oben:'oben',unten:'unten',locken:'vor'};
+function malKampf(){druck('[data-w]',b=>+b.dataset.w==wahl);document.querySelectorAll('[data-w]').forEach(b=>{const i=+b.dataset.w;if(i>=0){b.disabled=!S.trupps[i].leute.some(m=>m.hp>0);if(b.disabled&&wahl==i)wahl=-1}});const p0=wahl>=0?LAGE[S.trupps[wahl].phase]:'';druck('[data-b]',b=>b.dataset.b==p0);
+ const w=S.trupps.filter(t=>t.s>0&&t.leute.some(m=>m.hp>0)&&(!t.los&&t.wann=='zeichen'||t.phase=='zurueck'&&t.befehl=='flucht'));$('ze').disabled=!w.length||modus!='kampf';$('ze').textContent=w.length?'Zeichen geben: '+(w.length>2?w.length+' Trupps':w.map(t=>t.n).join(', ')):'Kein Trupp wartet auf dein Zeichen'}
+$('ze').onclick=()=>{S.zeichen(1);malKampf()};$('pa').onclick=()=>{pause=!pause;$('pa').setAttribute('aria-pressed',pause);$('pa').textContent=pause?'Weiter':'Pause'};$('te').onclick=()=>{tempo=tempo==1?2:tempo==2?.4:1;$('te').textContent=tempo==.4?'Zeitlupe':'Tempo '+tempo+'×'};
+const start=()=>{wahl=-1;zeig('kampf');pause=false;$('pa').textContent='Pause';$('pa').setAttribute('aria-pressed',false);const t=finde(wahlT);aufstellen(t.plan);satzT=0;melde_=0;zoom(stufe);malKampf();satz('Deine Taktik: '+t.n,1)};
+$('los').onclick=$('no').onclick=start;$('ra').onclick=$('zu').onclick=()=>{zeig('plan');wahl=-1;malPlan()};
+let satzT=0,satzW=0,melde_=0,malT=0;function satz(x,w=1){if(satzT>0&&w<satzW&&satzT>.8)return;$('satz').textContent=x;satzT=3.2;satzW=w}
+function ergebnis(){const a=S.z1,b=S.z2,s=S.ende>0,z=k=>S.leute.filter(m=>m.s==k),tot=k=>z(k).filter(m=>m.hp<=0).length,fl=z(-1).filter(m=>m.hp>0&&m.T.phase=='flieht').length;
+ $('ah').textContent=s?'Sieg!':'Niederlage';const G=[[a.flanke*2,'Deine Leute trafen den Feind '+a.flanke+'-mal in Seite oder Rücken.',1],[b.flanke*2,'Der Feind traf dich '+b.flanke+'-mal in Seite oder Rücken.',-1],[a.anprall*5,'Dein Reiterangriff saß '+a.anprall+'-mal mit voller Wucht.',1],[b.anprall*5,'Feindliche Reiter trafen dich '+b.anprall+'-mal mit voller Wucht.',-1],[a.speerstop*7,'Deine Speere und Hellebarden stoppten '+(a.speerstop==1?'einen Reiterangriff.':a.speerstop+' Reiterangriffe.'),1],[b.speerstop*7,(b.speerstop==1?'Einer deiner Reiterangriffe endete':b.speerstop+' deiner Reiterangriffe endeten')+' an Speeren und Hellebarden.',-1],[a.pfeiltod*4,'Deine Schützen töteten '+(a.pfeiltod==1?'einen Feind.':a.pfeiltod+' Feinde.'),1],[b.pfeiltod*4,'Feindliche Schützen töteten '+(b.pfeiltod==1?'einen deiner Leute.':b.pfeiltod+' deiner Leute.'),-1],[a.gebunden*9,'Deine Reiter trafen '+(a.gebunden==1?'einen Feind, der':a.gebunden+' Feinde, die')+' schon im Kampf gebunden '+(a.gebunden==1?'war.':'waren.'),1],[b.gebunden*9,'Feindliche Reiter trafen deine Leute, während sie schon kämpften.',-1],[a.falle*4,'Dein Hinterhalt aus dem Wald überraschte den Feind.',1],[b.falle*4,'Der Feind überraschte dich aus dem Wald.',-1],[a.gelockt*14,'Deine Scheinflucht lockte '+(a.gelockt==1?'einen Trupp':a.gelockt+' Trupps')+' aus der Reihe.',1],[b.gelockt*14,'Der Feind lockte dich mit einer Scheinflucht aus der Reihe.',-1]].filter(g=>g[0]>0).sort((x,y)=>y[0]*(y[2]==S.ende?1.6:1)-x[0]*(x[2]==S.ende?1.6:1)).slice(0,3);
+ $('ag').replaceChildren(...['Der Feind nutzte: '+planF.n,...G.map(g=>g[1])].map(x=>{const l=document.createElement('li');l.textContent=x;return l}));
+ $('az').replaceChildren(...[['','Du','Feind'],['Gefallen',tot(1),tot(-1)],['Geflohen',0,fl],['Noch da',z(1).length-tot(1),z(-1).length-tot(-1)-fl]].flatMap(r=>r.map((x,i)=>{const l=document.createElement(i?'dd':'dt');l.textContent=x;return l})));zeig('aus')}
+/* ---------- Lauf ---------- */
+let grenze=.8,alt=0,endT=0;
+function takt(dt){T+=dt;if(modus=='kampf'&&!pause){let r=dt*tempo;while(r>0){const q=M.min(r,1/30);S.schritt(q);r-=q;for(const m of S.leute)if(m.hp<=0&&!m.stb&&m.u>.8){m.stb=1;wolke(m.x-m.blick*120,m.y,9)}else if(m.A.pferd&&m.v>200&&M.random()<q*7)wolke(m.x-m.blick*70,m.y,1);while(melde_<S.melde.length){const x=S.melde[melde_++];satz(x.x,x.w)}if(S.ende){endT+=q}}
+  if(S.ende&&endT>2.2){endT=0;ergebnis()}else if(S.ende)for(const m of S.leute){m.u+=dt*tempo;if(m.hp>0&&m.akt!='steh'&&m.u>m.A.dauer||m.akt=='geh')m.akt='steh',m.v=0}
+  satzT-=dt;if(satzT<=0)$('satz').textContent='';if((malT-=dt)<0){malT=.4;malKampf()}}
+ kamera(dt);zeichne(pause?0:dt)}
+function wolke(x,y,n){for(let i=0;i<n&&staub.length<160;i++)staub.push({x:x+(M.random()-.5)*90,y:y+(M.random()-.5)*20,vx:(M.random()-.5)*50,r:9+M.random()*17,l:1})}
+function lauf(n){const dt=M.min(.05,M.max(0,n-alt)/1000);
+ /* Wird es zu langsam, zeichnet die Nahansicht aus dem Vorrat und etwas gröber */
+ if(n-alt<200){messung.push(n-alt);if(messung.length>50){const m=messung.sort((a,b)=>a-b)[25];messung=[];if(m>26&&grenze<1.5)grenze=1.5;else if(m>30&&dpr>2){dprMax=2;mass()}}}alt=n;takt(dt);requestAnimationFrame(lauf)}
+let dprMax=3;function mass(){dpr=M.min(dprMax,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;if(stufe==0){cam.z=passt()}else if(folgt)ziel=zStufe(stufe)}
+window.__s={get S(){return S},cam,zoom,takt,start,kampf,TAKTIK,get vorrat(){return[vorrat.size,seiten.length,voll]},BOX,KL,haltung,figur,mal(f){const a=c;c=f;return()=>c=a},get stufe(){return stufe},get z(){return cam.z},setGrenze:g=>grenze=g,halt:()=>{alt=1e15}};
+new ResizeObserver(()=>{mass();if(S)takt(0)}).observe(cv);
+Promise.all(Object.entries(D.img).map(([k,v])=>{const i=IM[k]=new Image();i.src=v;return i.decode()})).then(()=>{
+ for(const n of Object.keys(D.img).filter(n=>/^(schenkel|schaft|fuss|ober|unter|pf_[vh][ou]|pf_huf)/.test(n))){const i=IM[n],o=document.createElement('canvas');o.width=i.width;o.height=i.height;const x=o.getContext('2d');x.drawImage(i,0,0);x.globalCompositeOperation='source-atop';x.fillStyle='rgba(28,14,8,.24)';x.fillRect(0,0,o.width,o.height);IM[n+'_fern']=o}
+ /* verkleinerte Teile, damit aus der Ferne nichts flimmert */
+ for(const n in IM){let i=IM[n];for(let k=0;k<2;k++){const o=document.createElement('canvas');o.width=M.max(1,i.width>>1);o.height=M.max(1,i.height>>1);const x=o.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(i,0,0,o.width,o.height);i=o}KLEIN[n]=i}
+ baeume();mass();malPlan();window.__ok=1;requestAnimationFrame(n=>{alt=n;lauf(n)})});
+}</script></body></html>

@@ -29,3 +29,10 @@ Kräftige, leicht unregelmäßige dunkelbraune Tuschekontur, innen feinere Linie
 - Farbige Armbinde oder Schärpe für `schwert1`, `bogen3`, `speer3`, `armbrust1`, `armbrust3` (noch ohne Herrscherfarbe)
 - Reiter auf den Pferden
 - Kleine helle Lücken nacharbeiten, Bilder fürs iPhone verkleinern
+
+## Testschlacht
+
+- `proben/testschlacht.html`: spielbare Schlacht mit vier Zoomstufen, sieben Taktiken nach echten Schlachten und eigenen Taktiken
+- `werkzeug/schlacht/kampf.js`: die Kampfregeln, ohne Bild. Alle Werte sind Startwerte
+- `werkzeug/schlacht/probe.js`: lässt jede Taktik gegen jede kämpfen
+- `werkzeug/schlacht/spieler.js`: prüft, was der Zeitpunkt des Zeichens ausmacht
