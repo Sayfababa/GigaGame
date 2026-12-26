@@ -69,3 +69,8 @@ body,button,b{font-variant-numeric:lining-nums tabular-nums!important}
 #w .wo{display:block;font-size:15px;font-weight:400;line-height:1}#w button{line-height:1.05}
 @media(max-height:700px){.arb{padding:0 6px 0 8px!important}.arb .ks{min-height:44px}.vk{padding:2px 8px!important}.vk b{font-size:18px}}
 @media(max-height:640px){#i{gap:2px;padding-top:7px}.wahl{padding-top:2px!important;padding-bottom:2px!important}}
+.trp{display:grid;grid-template-columns:minmax(0,1fr) 118px;gap:5px}.wb{text-align:center!important;padding:3px 2px!important;line-height:1.1}.wb b{font-size:20px}.wb .k{display:block}.leis{opacity:.72}
+.oa{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}.oa button{display:grid;justify-items:center;text-align:center;padding:5px 2px!important;line-height:1.12}.oa .ez{max-width:100%}
+.ab4 button{padding:4px 0!important;text-align:center;line-height:1.15}.ab4 .k{display:block}.ab4 .an .k{color:#fff3d8!important}
+.zu4{grid-column:1/-1;display:grid;place-items:center;text-align:center;color:#4f3418;background:#6f7a3a40;border:1px dashed #5a2c1a88;font-size:16px}
+.kl{font-size:15px;font-weight:400}.trp button{padding-top:3px!important;padding-bottom:3px!important}@media(max-height:700px){.ab4 button{padding:1px 0!important;line-height:1.1}.oa button{padding:3px 2px!important}}
