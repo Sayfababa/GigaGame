@@ -1,4 +1,4 @@
-const {chromium}=require('playwright');const fs=require('fs');const T={};for(const f of['f1','f2','f3','h1','h2','h3'])Object.assign(T,JSON.parse(fs.readFileSync(`schrank/${f}.json`)));
+const {chromium}=require('playwright');const fs=require('fs');const T={};for(const f of['f1','f2','f3','h1','h2','h3','w'])Object.assign(T,JSON.parse(fs.readFileSync(`schrank/${f}.json`)));
 const F={rot:['#a8392a','#d59a48'],gruen:['#50683a','#d8c48a'],blau:['#3d5a80','#d8cfb8'],ocker:['#c8923c','#6b3a24']};
 (async()=>{const b=await chromium.launch(),p=await b.newPage();const O={},Z=3.4;
 for(const n in T){const s=fs.readFileSync(`schrank/${n}.svg`,'utf8'),B=T[n].b,V=/"F1"/.test(s)?Object.keys(F):[''];T[n].f=V.length>1?1:0;for(const f of V){const q=f?s.replaceAll('"F1"',`"${F[f][0]}"`).replaceAll('"F2"',`"${F[f][1]}"`):s;

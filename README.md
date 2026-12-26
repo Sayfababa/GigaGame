@@ -8,7 +8,7 @@
 - `proben/schwertkaempfer.html`: Schwertkämpfer Stufe 1 als Gliederpuppe, im Browser öffnen
 - `bilder/puppen/schwert1`: seine Einzelteile (beide Beine nutzen dieselben Bilder), `F1` in der Schärpe = Herrscherfarbe
 - `werkzeug/puppe`: zerlegt die Vorlage und baut die Bewegungsseite
-- `proben/ruestkammer.html`: ein Körper, alle Rüstungsteile einzeln wechselbar, im Browser öffnen
+- `proben/ruestkammer.html`: ein Körper, alle Rüstungsteile und fünf Waffen einzeln wechselbar, im Browser öffnen
 - `bilder/puppen/teile`: die Einzelteile dazu mit Gelenkpunkten
 - `werkzeug/ruestkammer`: erzeugt Teile und Seite
 
