@@ -1,0 +1,7 @@
+const {chromium}=require('playwright');const fs=require('fs');const T={};for(const f of['f1','f2','f3','h1','h2','h3'])Object.assign(T,JSON.parse(fs.readFileSync(`schrank/${f}.json`)));
+const F={rot:['#a8392a','#d59a48'],gruen:['#50683a','#d8c48a'],blau:['#3d5a80','#d8cfb8'],ocker:['#c8923c','#6b3a24']};
+(async()=>{const b=await chromium.launch(),p=await b.newPage();const O={},Z=3.4;
+for(const n in T){const s=fs.readFileSync(`schrank/${n}.svg`,'utf8'),B=T[n].b,V=/"F1"/.test(s)?Object.keys(F):[''];T[n].f=V.length>1?1:0;for(const f of V){const q=f?s.replaceAll('"F1"',`"${F[f][0]}"`).replaceAll('"F2"',`"${F[f][1]}"`):s;
+O[f?n+'_'+f:n]=await p.evaluate(async([s,w,h])=>{const i=new Image();i.src='data:image/svg+xml;base64,'+s;await i.decode();const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(i,0,0,w,h);return c.toDataURL('image/webp',.9)},[Buffer.from(q).toString('base64'),Math.round(B[2]*Z),Math.round(B[3]*Z)])}}
+fs.writeFileSync('schrank.json',JSON.stringify({teil:T,img:O}));console.log(Object.values(O).join('').length/1024|0,'KB');
+await p.setViewportSize({width:1900,height:1250});await p.setContent('<body style="margin:0;background:#9db0a0;display:flex;flex-wrap:wrap;gap:10px;align-items:end">'+Object.keys(O).filter(k=>!/_(gruen|rot|ocker)/.test(k)).map(k=>`<div>${k}<br><img style="zoom:.85" src="${O[k]}"></div>`).join(''));await p.waitForTimeout(300);await p.screenshot({path:'teile2.png'});await b.close()})()
