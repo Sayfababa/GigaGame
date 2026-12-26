@@ -7,10 +7,11 @@ def r(a,b,n=1):
 b64=lambda f:base64.b64encode(open(f,'rb').read()).decode()
 css=open('haut.css').read()
 for k,f in(('@FK@','fk.woff2'),('@F4@','f4.woff2'),('@F7@','f7.woff2'),('@PG@','perg.webp')):css=css.replace(k,b64(f))
+W='data:image/webp;base64,';css=css.replace('@WI@',W+b64('wiese.webp')).replace('@RA@',W+b64('ranke.webp'))
 r('</style></head>',css+'</style></head>')
 r('<div id="o"><div id="r"></div></div>','<div id="o"><div id="r"></div><div id="jw"></div></div>');r('<div id="l"></div>','<div id="fx"></div><div id="l"></div>')
 # Symbole etwas groesser, weil sie jetzt in Kacheln sitzen
-r("const ic=(n,g=22,st='')=>{const x=IC[n];","const ic=(n,g=22,st='')=>{const x=IC[n];if(g>=20&&g<44&&innerHeight>640)g+=4;")
+r("const ic=(n,g=22,st='')=>{const x=IC[n];","const ic=(n,g=22,st='')=>{const x=IC[n];if(PIC[n]&&g>=22)return pic(n,PIC[n],g*(innerHeight>640?1.4:1.2));if(g>=20&&g<44&&innerHeight>640)g+=2;")
 # Schlacht
 a=s.index("function kaS(){");b=s.index("const zieh=",a);c=s.index("function endeS(",b)
 alt=s[a:b];q=alt.index('<div class="q d">${kn(`Reserve');unten=alt[q:].replace('<div class="q d">${kn(`Reserve','<div class="q d bz">${kn(`Reserve',1).replace("seit(0,3).replace(/<br>/g,', ')","seit3")
@@ -41,12 +42,22 @@ i=s.index("let tz;const sag=");j=s.index("\n",i);s=s[:i]+"let tz;const sag=t=>{i
 r("const m=R.antwort(s,i);if(m)sag(m);","const m=R.antwort(s,i);if(!m&&!LE)siegel();if(m)sag(m);")
 r("()=>{R.woche(s);tab='hof';mal(1)}","()=>{R.woche(s);tab='hof';mal(1);wochenwechsel();$('i').classList.add('neu')}")
 r("function mal(oben){F.length=0;","function mal(oben){if(FELD.laeuft())return;$('a').classList.remove('spielt');$('i').classList.remove('neu');F.length=0;")
-r("spk();lern()}","spk();if(B){FELD.los(B);if(!sch&&!satzNeu)$('t').style.display='none'}else if(!s.frage&&!s.kampf&&!verl&&!s.ende&&!document.querySelector('.dorf')){const q=document.createElement('canvas');q.id='hb';q.setAttribute('aria-hidden','true');$('i').append(q)}HOFB.los();$('jw').innerHTML=jahrband();rueck();lern()}")
-r("if(b&&!b.disabled)F[b.dataset.f]();","if(b&&!b.disabled){TON('tipp');F[b.dataset.f]()}")
+r("spk();lern()}","spk();if(B){FELD.los(B);if(!sch&&!satzNeu)$('t').style.display='none'}else if((s.frage||!s.kampf)&&!s.ende&&!document.querySelector('.dorf')){const q=document.createElement('div');q.id='hb';q.setAttribute('aria-hidden','true');$('i').append(q)}HOFB.los();$('jw').innerHTML=jahrband();rueck();lern()}")
+r("if(b&&!b.disabled)F[b.dataset.f]();","if(b&&!b.disabled){TON('tipp');$('t').style.display='none';F[b.dataset.f]()}")
 r("return mal(1)}const r=R.kampfende(","return mal(1)}const r=R.kampfende(")
 r("wer0('Kanzler',44)","wer0('Kanzler',42)")
 import re
 m=re.search(r"function lern\(\)\{",s);assert m;s=s[:m.end()]+"$('a').classList.toggle('leh',!!LE);if(FELD.laeuft()){$('l').className='';return}"+s[m.end():]
-k=open('feld.js').read().replace('/*KRIEGERMASSE*/',open('krieger.json').read()).replace('/*KRIEGERBILD*/','data:image/webp;base64,'+b64('krieger.webp'))
+import json
+k=open('feld.js').read()
+for x,y in(('/*TEILE*/',open('teile.json').read()),('/*BEIMASSE*/',open('beiwerk.json').read()),('/*KRIEGER*/',json.dumps({f:W+b64(f'k_{f}.webp') for f in('falke','eber','mari','kauf','schar','raeuber')})),('/*WIESE*/',json.dumps([W+b64('wiese.webp'),W+b64('beiwerk.webp')]))):assert x in k;k=k.replace(x,y)
+KN='bogen speer schwert reiter haus markt kirche kaserne holzf feld schmiede bruch grube speicher schenke spital'.split()
+r('<div id="a"','<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>'+''.join(f'<image id="pi-{n}" width="242" height="370" href="{W+b64(f"c_{n}.webp")}"/>' for n in KN)+'</defs></svg><div id="a"')
+r("const ic=(n,g=22",open('bilder.js').read()+"const ic=(n,g=22")
+r('gap:3px;width:26px">${ic(best(p),24)}','gap:3px;width:36px">${gesicht(p,34)}')
+# Dorf, Fenster, Gesichter
+r("${ic(GI[d.g]||d.g,innerHeight<700?24:innerHeight<780?30:38)}${R.GEB[d.g].n}<span","${ic(GI[d.g]||d.g,innerHeight<700?24:innerHeight<780?30:38)}<span class=\"na\">${R.GEB[d.g].n}</span><span")
+r("<p>${R.GEB[g].t}</p>","<div class=\"kz\">${innerHeight>640?karte0(GI[g]||g,92):''}<p>${R.GEB[g].t}</p></div>")
+r("let n=WI[w];if(!n){const p=s.koepfe.find(p=>w.startsWith(p.n));","const p=s.koepfe.find(p=>w.startsWith(p.n)||p.amt&&p.amt==WI[w]);if(p)return gesicht(p,g);let n=WI[w];if(POR[GSP[n]])return pic(...POR[GSP[n]],g);if(!n){")
 r("\nfrag0=!lm.fertig;mal(1)</script>","\n"+open('klang.js').read()+k+"\nfrag0=!lm.fertig;mal(1);document.fonts&&document.fonts.ready.then(()=>mal())</script>")
 open('ui.html','w').write(s)
