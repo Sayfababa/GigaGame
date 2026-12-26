@@ -10,3 +10,5 @@
 - `c_*.webp`: die Karten, `k_*.webp`: die vier Krieger freigestellt, in Teile zerlegt und je Fürst eingefärbt, `teile.json`: Lage der Teile und Gelenke
 - `karten_schneiden.py`, `karten_figuren.py`: erzeugen diese Dateien aus dem Kartenbogen (`q.png`)
 - Schriften: Almendra und Alegreya (SIL Open Font License, Texte liegen bei)
+
+- `chronik.js`: die Chronik als Buch zum Blättern (Einband, Inhalt, Kapitel je Jahreszeit). Test: `buchtest.js`.

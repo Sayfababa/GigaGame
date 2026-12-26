@@ -75,6 +75,11 @@ r("schlagen Speere.',l:()=>document.querySelector('#i .zwei')}","schlagen Speere
 r("<b>Trupps:</b> Wer viel kämpft und übt, wird besser.","<b>Truppen:</b> Rechts anwerben. Links tippen für Hauptmann und Entlassen. Wer kämpft und übt, wird besser.")
 r("Steuern bringen Gold, kosten aber Stimmung. Gutes Essen hebt sie.","Steuern bringen Gold, drücken aber die Laune. Gutes Essen hebt sie.")
 r("'<b>Ämter:</b> Setzt den Besten auf jedes Amt.','<b>Köpfe:</b> Schickt Leute auf Reisen","'<b>Eure Leute:</b> Rot heißt, das Amt ist leer. Tippt darauf und setzt jemanden ein.','<b>Jemanden antippen:</b> Schickt Leute auf Reisen")
+chw=s[s.index("const chronikW=()=>{"):];chw=chw[:chw.index("\n")]
+r(chw,"const chronikW=()=>`<h2>Falkenau</h2><p>Bilder und Symbole wurden für dieses Spiel erstellt.</p><p>Schriften: Almendra und Alegreya, frei nach der SIL Open Font License.</p>${zu()}`;")
+r("${kn('Einführung',()=>lehre())}${kn('Übungsschlacht',()=>lehre(LSCH))}</div>","${kn('Einführung',()=>lehre())}${kn('Übungsschlacht',()=>lehre(LSCH))}${kn('Neues Spiel',auf(neuS))}${kn('Über das Spiel',auf(chronikW))}</div>")
+r("u=kn('Neues Spiel',()=>{s=R.neu(Date.now()%2147483000);tab='hof';mal(1)},'h v')","u=`<div class=\"q\" style=\"margin:0\">${kn('Chronik lesen',()=>CHR.auf(),'h')}${kn('Neues Spiel',()=>{s=R.neu(Date.now()%2147483000);tab='hof';mal(1)})}</div>`")
+r("function lern(){const l=$('l');l.className='';l.innerHTML='';ziel=null;","function lern(){const l=$('l');l.className='';l.innerHTML='';ziel=null;if($('cb'))return;")
 r("spk();lern()}","spk();if(B){FELD.los(B);if(!sch&&!satzNeu)$('t').style.display='none'}else if(!s.frage&&!s.ende&&!s.kampf&&!verl&&tab!='hof'&&!document.querySelector('.dorf')){const q=document.createElement('div');q.className='zier fix';q.setAttribute('aria-hidden','true');if($('i').scrollHeight+44<=$('i').clientHeight+1||$('i').lastElementChild.getBoundingClientRect().bottom+50<$('i').getBoundingClientRect().bottom)$('i').append(q)}else if(s.frage||s.ende||verl){const q=document.createElement('div');q.id='hb';q.setAttribute('aria-hidden','true');$('i').append(q)}HOFB.los();$('jw').innerHTML=jahrband();rueck();lern()}")
 r("if(b&&!b.disabled)F[b.dataset.f]();","if(b&&!b.disabled){TON('tipp');$('t').style.display='none';F[b.dataset.f]()}")
 r("return mal(1)}const r=R.kampfende(","return mal(1)}const r=R.kampfende(")
@@ -92,5 +97,5 @@ r('gap:3px;width:26px">${ic(best(p),24)}','gap:3px;width:36px">${gesicht(p,34)}'
 r("${ic(GI[d.g]||d.g,innerHeight<700?24:innerHeight<780?30:38)}${R.GEB[d.g].n}<span","${ic(GI[d.g]||d.g,innerHeight<700?24:innerHeight<780?30:38)}<span class=\"na\">${R.GEB[d.g].n}</span><span")
 r("<p>${R.GEB[g].t}</p>","<div class=\"kz\">${innerHeight>640?karte0(GI[g]||g,92):''}<p>${R.GEB[g].t}</p></div>")
 r("let n=WI[w];if(!n){const p=s.koepfe.find(p=>w.startsWith(p.n));","const p=s.koepfe.find(p=>w.startsWith(p.n)||p.amt&&p.amt==WI[w]);if(p)return gesicht(p,g);let n=WI[w];if(POR[GSP[n]])return pic(...POR[GSP[n]],g);if(!n){")
-r("\nfrag0=!lm.fertig;mal(1)</script>","\n"+open('klang.js').read()+k+"\nfrag0=!lm.fertig;mal(1);document.fonts&&document.fonts.ready.then(()=>mal())</script>")
+r("\nfrag0=!lm.fertig;mal(1)</script>","\n"+open('klang.js').read()+k+open('chronik.js').read()+"\nfrag0=!lm.fertig;mal(1);document.fonts&&document.fonts.ready.then(()=>mal())</script>")
 open('ui.html','w').write(s)
