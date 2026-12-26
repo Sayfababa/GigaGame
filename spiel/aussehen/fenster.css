@@ -65,3 +65,7 @@ body,button,b{font-variant-numeric:lining-nums tabular-nums!important}
 .zier{flex:0 0 26px;background:url(@w_ranke@) center/62% auto no-repeat;opacity:.55;margin-top:14px}
 .wahl b{white-space:nowrap}.zz{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}.arb .an0{line-height:1.15}@media(max-height:799px){.arb .ba{display:none}.arb{padding:2px 6px 2px 8px!important}}@media(max-height:640px){.zz{-webkit-line-clamp:1}}
 #i .zwei{grid-template-columns:repeat(2,minmax(0,1fr))}
+.vk{display:grid!important;grid-template-columns:repeat(5,auto);justify-content:space-between;text-align:center;padding:5px 8px!important}.vk span{display:grid;font-size:15px;line-height:1.1}.vk b{font-size:20px}
+#w .wo{display:block;font-size:15px;font-weight:400;line-height:1}#w button{line-height:1.05}
+@media(max-height:700px){.arb{padding:0 6px 0 8px!important}.arb .ks{min-height:44px}.vk{padding:2px 8px!important}.vk b{font-size:18px}}
+@media(max-height:640px){#i{gap:2px;padding-top:7px}.wahl{padding-top:2px!important;padding-bottom:2px!important}}
