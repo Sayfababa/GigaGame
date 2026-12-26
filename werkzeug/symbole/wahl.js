@@ -1,0 +1,21 @@
+/* eigener Name: [Symbol, Farbe] */
+module.exports={
+gold:['two-coins','gold'],brot:['sliced-bread','brot'],holz:['log','holz'],stein:['stone-block','stein'],eisen:['metal-bar','eisen'],einfluss:['tied-scroll','leinen'],
+laune:['hearts','rot'],w0:['sprout','gruen'],w1:['sun','gold'],w2:['falling-leaf','brot'],w3:['snowflake-1','blau'],
+hof:['castle','stein'],dorf:['village','brot'],reich:['treasure-map','leinen'],heer:['crossed-swords','eisen'],leute:['conversation','gold'],
+haus:['house','brot'],feld:['wheat','gold'],holzf:['axe-in-stump','holz'],bruch:['war-pick','stein'],grube:['mine-wagon','eisen'],speicher:['barn','rot'],markt:['basket','brot'],kirche:['church','leinen'],schenke:['beer-stein','gold'],schmiede:['anvil','eisen'],kaserne:['barracks-tent','leinen'],stall:['horse-head','holz'],spital:['herbs-bundle','gruen'],brunnen:['well','blau'],bauen:['hammer-nails','holz'],
+mauer0:['spiked-fence','holz'],mauer1:['palisade','holz'],mauer2:['stone-wall','stein'],mauer3:['defensive-wall','stein'],turm:['stone-tower','stein'],
+speer:['spears','holz'],schwert:['broadsword','eisen'],bogen:['bow-arrow','brot'],reiter:['cavalry','leinen'],
+A:['sword-clash','rot'],H:['shield','stein'],L:['hidden','gruen'],W:['return-arrow','blau'],
+schildwall:['shield-echoes','stein'],zange:['pincers','eisen'],flucht:['horseshoe','brot'],keil:['broadhead-arrow','eisen'],pfeile:['arrow-cluster','holz'],eigen:['scroll-quill','leinen'],banner:['knight-banner','rot'],horn:['hunting-horn','brot'],reserve:['attached-shield','stein'],
+marschall:['visored-helm','eisen'],kaemmerer:['locked-chest','gold'],baumeister:['stone-crafting','stein'],gesandter:['wax-seal','rot'],kundschafter:['spyglass','leinen'],vogt:['key','gold'],
+krieg:['crossed-swords','eisen'],handel:['scales','gold'],bau:['hammer-nails','holz'],rede:['talk','leinen'],auge:['spyglass','leinen'],
+spaehen:['spyglass','leinen'],umland:['treasure-map','leinen'],reden:['talk','leinen'],hetzen:['snake','gruen'],reise:['old-wagon','holz'],jagd:['wolf-trap','eisen'],lehre:['castle-ruins','stein'],
+treu:['sitting-dog','brot'],gierig:['swap-bag','gold'],tapfer:['lion','gold'],fromm:['prayer','leinen'],ehrgeizig:['crown','gold'],jaehzornig:['flame','rot'],listig:['fox-head','brot'],milde:['dove','leinen'],
+v_handel:['scales','gold'],v_ware:['barrel','holz'],v_frieden:['peace-dove','leinen'],v_bund:['linked-rings','gold'],ehe:['ring','gold'],geschenk:['open-treasure-chest','gold'],anspruch:['scroll-unfurled','leinen'],
+eber:['boar','leinen'],mari:['fleur-de-lys','leinen'],kauf:['scales','leinen'],falke:['falcon-moon','leinen'],
+volk:['farmer','brot'],ritter:['mounted-knight','eisen'],staedte:['medieval-gate','stein'],krone:['crown','gold'],raeuber:['robber-mask','stein'],schar:['tattered-banner','stein'],karren:['old-wagon','holz'],versprechen:['wax-seal','rot'],fest:['meat','brot'],ueben:['target-dummy','brot'],chronik:['open-book','leinen'],
+hunger:['wheat','gold'],soeldner:['tattered-banner','stein'],pest:['death-skull','leinen'],koenig:['old-king','gold'],
+offen:['high-grass','gruen'],wald:['forest','gruen'],huegel:['hills','gruen'],bruecke:['stone-bridge','stein'],furt:['river','blau'],mauer:['defensive-wall','stein'],
+bote:['tied-scroll','leinen'],pfarrer:['prayer','leinen'],bischof:['pope-crown','gold'],kanzler:['quill-ink','leinen'],heilerin:['herbs-bundle','gruen'],kraeuterfrau:['cauldron','gruen'],mundschenk:['jug','brot'],haendlerin:['old-wagon','holz'],mueller:['windmill','leinen'],bauer:['farmer','brot'],torwaechter:['medieval-gate','stein'],koechin:['camp-cooking-pot','brot'],schreiber:['quill-ink','leinen'],vertrauter:['hooded-figure','stein'],
+sieg:['laurels','gold'],niederlage:['broken-shield','stein']};
